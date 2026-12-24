@@ -18,6 +18,7 @@ import {
 	getSubscriptionStartDate,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {applyPaidSubscriptionTier, applyTierFlag} from '@app/api/stripe/SubscriptionTier';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
 import {clearPerksSanitizedFlag, createPremiumClearPatch, getEffectivePremiumUntil} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
@@ -79,7 +80,7 @@ function buildStripePremiumRepairPatch(user: User, subscription: Stripe.Subscrip
 	if (user.stripeSubscriptionId !== subscription.id) {
 		patch.stripe_subscription_id = subscription.id;
 	}
-	const clearedPremiumFlags = clearPerksSanitizedFlag(user.premiumFlags);
+	const clearedPremiumFlags = applyPaidSubscriptionTier(clearPerksSanitizedFlag(user.premiumFlags), subscription);
 	if (user.premiumFlags !== clearedPremiumFlags) {
 		patch.premium_flags = clearedPremiumFlags;
 	}
@@ -358,7 +359,7 @@ async function reconcileUserPremiumStateFromStripe(params: {userId: UserID; stri
 				const {patchedFields} = await patchUserAndDispatch(user, patch);
 				return {status: 'patched', patchedFields};
 			}
-			const clearPatch = createPremiumClearPatch();
+			const clearPatch = {...createPremiumClearPatch(), premium_flags: applyTierFlag(user.premiumFlags, 'plus')};
 			const {patchedFields} = await patchUserAndDispatch(user, clearPatch);
 			return {status: 'stripped_no_subscription', patchedFields};
 		}

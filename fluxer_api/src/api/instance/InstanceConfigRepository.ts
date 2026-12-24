@@ -1375,6 +1375,8 @@ function normalizeBillingPrices(
 		{
 			monthly: set.monthly ?? null,
 			yearly: set.yearly ?? null,
+			ultra_monthly: set.ultra_monthly ?? null,
+			ultra_yearly: set.ultra_yearly ?? null,
 			gift_1_month: set.gift_1_month ?? null,
 			gift_6_month: set.gift_6_month ?? null,
 			gift_1_year: set.gift_1_year ?? null,

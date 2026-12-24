@@ -7,10 +7,12 @@ import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import {Logger} from '@app/api/Logger';
 import {addGiftCodeDuration} from '@app/api/models/GiftCode';
 import type {User} from '@app/api/models/User';
+import type {SubscriptionTier} from '@app/api/stripe/ProductRegistry';
 import {
 	getSubscriptionCurrentPeriodStart,
 	getSubscriptionPremiumPeriodEnd,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
+import {applyTierFlag} from '@app/api/stripe/SubscriptionTier';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {clearPerksSanitizedFlag, createPremiumClearPatch, getEffectivePremiumUntil} from '@app/api/user/UserHelpers';
@@ -33,6 +35,7 @@ export class StripePremiumService {
 		hasEverPurchased: boolean = false,
 		premiumSinceAnchor: Date | null = null,
 		periodStart: Date | null = null,
+		tier: SubscriptionTier | null = null,
 	): Promise<void> {
 		const user = await this.userRepository.findUnique(userId);
 		if (!user) {
@@ -56,7 +59,7 @@ export class StripePremiumService {
 				premium_will_cancel: false,
 				premium_billing_cycle: billingCycle,
 				premium_grace_ends_at: null,
-				premium_flags: clearPerksSanitizedFlag(user.premiumFlags),
+				premium_flags: applyTierFlag(clearPerksSanitizedFlag(user.premiumFlags), tier),
 			},
 			user.toRow(),
 		);

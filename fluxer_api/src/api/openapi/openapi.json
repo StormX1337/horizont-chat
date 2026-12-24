@@ -15944,7 +15944,7 @@
 					}
 				},
 				"summary": "Change subscription billing cycle",
-				"description": "Switches the subscription between monthly and yearly billing.",
+				"description": "Switches the subscription between monthly and yearly billing, or between premium tiers.",
 				"security": [{"sessionToken": []}],
 				"requestBody": {
 					"required": true,
@@ -36485,6 +36485,14 @@
 				"properties": {
 					"monthly": {"description": "Stripe price ID for the monthly subscription", "type": ["string", "null"]},
 					"yearly": {"description": "Stripe price ID for the yearly subscription", "type": ["string", "null"]},
+					"ultra_monthly": {
+						"description": "Stripe price ID for the monthly Ultra subscription, null when it is not sold",
+						"type": ["string", "null"]
+					},
+					"ultra_yearly": {
+						"description": "Stripe price ID for the yearly Ultra subscription, null when it is not sold",
+						"type": ["string", "null"]
+					},
 					"gift_1_month": {"description": "Stripe price ID for the 1 month gift", "type": ["string", "null"]},
 					"gift_6_month": {
 						"description": "Stripe price ID for the 6 month gift, null when it is not sold",
@@ -36497,6 +36505,14 @@
 					},
 					"yearly_amount_minor": {
 						"description": "Yearly price amount in the currency minor unit",
+						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
+					},
+					"ultra_monthly_amount_minor": {
+						"description": "Ultra monthly price amount in the currency minor unit",
+						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
+					},
+					"ultra_yearly_amount_minor": {
+						"description": "Ultra yearly price amount in the currency minor unit",
 						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
 					},
 					"gift_1_month_amount_minor": {
@@ -36556,6 +36572,10 @@
 								"enum": ["monthly", "yearly"],
 								"description": "The recurring billing cycle of the active subscription"
 							},
+							"tier": {
+								"description": "Premium tier of the active subscription",
+								"anyOf": [{"$ref": "#/components/schemas/SubscriptionTierSchema"}, {"type": "null"}]
+							},
 							"is_grandfathered": {
 								"type": "boolean",
 								"description": "Whether the user is on a legacy price that no longer matches the current list price"
@@ -36593,6 +36613,10 @@
 						"type": "string",
 						"enum": ["monthly", "yearly"],
 						"description": "The recurring billing cycle to switch the active subscription to"
+					},
+					"tier": {
+						"description": "The premium tier to switch to, the current tier when left out. Moving down always takes effect at the end of the paid period",
+						"$ref": "#/components/schemas/SubscriptionTierSchema"
 					},
 					"effective_at": {
 						"description": "When the billing cycle change should take effect. A switch from yearly to monthly always takes effect at the end of the paid year",
@@ -47941,6 +47965,7 @@
 				"required": ["id", "name", "avatar", "avatar_url", "tier"],
 				"additionalProperties": false
 			},
+			"SubscriptionTierSchema": {"type": "string", "enum": ["plus", "ultra"]},
 			"PremiumCurrency": {"type": "string", "pattern": "^[A-Z]{3}$"},
 			"PriceDistributionResponse": {
 				"type": "object",
@@ -48173,6 +48198,14 @@
 								"type": "string",
 								"enum": ["monthly", "yearly"],
 								"description": "Recurring billing cycle that will start later"
+							},
+							"current_tier": {
+								"description": "Current premium tier, when known",
+								"anyOf": [{"$ref": "#/components/schemas/SubscriptionTierSchema"}, {"type": "null"}]
+							},
+							"target_tier": {
+								"description": "Premium tier that will start later, when known",
+								"anyOf": [{"$ref": "#/components/schemas/SubscriptionTierSchema"}, {"type": "null"}]
 							},
 							"effective_at": {"type": "string", "description": "ISO timestamp when the pending change takes effect"},
 							"current_price_id": {"description": "Current Stripe price ID, when known", "type": ["string", "null"]},

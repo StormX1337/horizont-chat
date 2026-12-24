@@ -9,6 +9,7 @@ export interface VisiblePremiumBadge {
 	premiumType?: UserPremiumType;
 	premiumSince?: Date;
 	premiumLifetimeSequence?: number;
+	ultra?: boolean;
 }
 
 export function heldPremiumBadgeKind(
@@ -41,7 +42,8 @@ export function applyPremiumBadgeMasking(
 	}
 	const premiumSince =
 		options.premiumFlags & PremiumFlags.BADGE_TIMESTAMP_HIDDEN ? undefined : (user.premiumSince ?? undefined);
-	return {premiumType, premiumSince, premiumLifetimeSequence};
+	const ultra = options.selfHosted && heldKind !== null && (options.premiumFlags & PremiumFlags.ULTRA) !== 0;
+	return {premiumType, premiumSince, premiumLifetimeSequence, ...(ultra ? {ultra} : {})};
 }
 
 const PROFILE_BADGE_SETTING_FLAGS = [

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {getPremiumProductName, getUltraProductName} from '@app/features/premium/utils/PremiumUtils';
 import type {PendingSubscriptionChangeResponse} from '@fluxer/schema/src/domains/premium/PremiumSchemas';
 import {Trans} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
@@ -38,6 +39,16 @@ export const ScheduledSubscriptionChangeDescription = observer(
 				<Trans comment="Plutonium subscription card line shown when a move to a lower price is scheduled but the new amount is unknown. {pendingChangeDate} is a date already formatted and localized by code; never write a date into the translation.">
 					New price scheduled for{' '}
 					<strong data-flx="app.plutonium.subscription-card.strong--13">{pendingChangeDate}</strong>.
+				</Trans>
+			);
+		}
+		const targetTier = pendingSubscriptionChange?.target_tier ?? 'plus';
+		if (pendingSubscriptionChange && targetTier !== (pendingSubscriptionChange.current_tier ?? 'plus')) {
+			const planName = targetTier === 'ultra' ? getUltraProductName() : getPremiumProductName();
+			return (
+				<Trans comment="Premium subscription card line shown when a move to another tier is scheduled. {planName} is a plan name and {pendingChangeDate} is a date already formatted and localized by code.">
+					Switch to {planName} scheduled for{' '}
+					<strong data-flx="app.plutonium.subscription-card.strong--16">{pendingChangeDate}</strong>.
 				</Trans>
 			);
 		}

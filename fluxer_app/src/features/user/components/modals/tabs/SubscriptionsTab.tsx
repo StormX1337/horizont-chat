@@ -42,11 +42,14 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 		priceIds,
 		monthlyPrice,
 		yearlyPrice,
+		ultraMonthlyPrice,
+		ultraYearlyPrice,
 		currentSubscriptionPrice,
 		currentSubscriptionPriceLabel,
 		currentSubscriptionListPriceLabel,
 		isCurrentSubscriptionGrandfathered,
 	} = usePremiumData({premiumState});
+	const isUltra = currentSubscriptionPrice?.tier === 'ultra';
 	const {
 		loadingPortal,
 		loadingCancel,
@@ -134,10 +137,13 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 				premiumUntil={subscriptionStatus.actualPremiumUntil}
 				renewsAt={subscriptionStatus.renewsAt}
 				billingCycle={subscriptionStatus.billingCycle}
-				monthlyPrice={monthlyPrice}
-				yearlyPrice={yearlyPrice}
-				monthlyAmountMinor={priceIds?.monthly_amount_minor ?? null}
-				yearlyAmountMinor={priceIds?.yearly_amount_minor ?? null}
+				monthlyPrice={isUltra && ultraMonthlyPrice ? ultraMonthlyPrice : monthlyPrice}
+				yearlyPrice={isUltra && ultraYearlyPrice ? ultraYearlyPrice : yearlyPrice}
+				monthlyAmountMinor={(isUltra ? priceIds?.ultra_monthly_amount_minor : priceIds?.monthly_amount_minor) ?? null}
+				yearlyAmountMinor={(isUltra ? priceIds?.ultra_yearly_amount_minor : priceIds?.yearly_amount_minor) ?? null}
+				tier={isUltra ? 'ultra' : 'plus'}
+				otherTierMonthlyPrice={isUltra ? monthlyPrice : ultraMonthlyPrice}
+				otherTierYearlyPrice={isUltra ? yearlyPrice : ultraYearlyPrice}
 				priceCurrency={priceIds?.currency ?? null}
 				currentSubscriptionAmountMinor={currentSubscriptionPrice?.amount_minor ?? null}
 				currentSubscriptionCurrency={currentSubscriptionPrice?.currency ?? null}

@@ -146,7 +146,7 @@ export function mapUserToPrivateResponse(user: User): UserPrivateResponse {
 	const isStaff = (user.flags & UserFlags.STAFF) !== 0n;
 	const partialResponse = mapUserToOwnPartialResponse(user);
 	const isActuallyPremium = user.isPremium();
-	const traits = Array.from(resolveEffectiveUserTraits(user.traits, isActuallyPremium)).sort();
+	const traits = Array.from(resolveEffectiveUserTraits(user.traits, isActuallyPremium, user.premiumFlags)).sort();
 	const authenticatorTypes = getActiveAuthenticatorTypes(user);
 	const accountTier = getAccountTier(user);
 	const deprecatedHideFields = deprecatedBadgeHideFields(user, Config.instance.selfHosted);

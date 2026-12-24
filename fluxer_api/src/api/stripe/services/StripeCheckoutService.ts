@@ -41,6 +41,7 @@ import {
 	getSubscriptionStartDate,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {applyPaidSubscriptionTier} from '@app/api/stripe/SubscriptionTier';
 import {GIFT_LINKS_METADATA_KEY, GIFT_QUANTITY_METADATA_KEY} from '@app/api/stripe/services/GiftCodeMinting';
 import {resolvePurchaseEligibility} from '@app/api/user/AccountTier';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
@@ -622,7 +623,7 @@ export class StripeCheckoutService {
 		const allowedPriceIds = new Set(
 			(isGift
 				? [localizedPrices.gift_1_month, localizedPrices.gift_6_month, localizedPrices.gift_1_year]
-				: [localizedPrices.monthly, localizedPrices.yearly]
+				: [localizedPrices.monthly, localizedPrices.yearly, localizedPrices.ultra_monthly, localizedPrices.ultra_yearly]
 			).filter((candidate): candidate is string => Boolean(candidate)),
 		);
 		if (!allowedPriceIds.has(priceId)) {
@@ -743,6 +744,10 @@ export class StripeCheckoutService {
 		if (customerId && user.stripeCustomerId !== customerId) {
 			patch.stripe_customer_id = customerId;
 		}
+		const premiumFlags = applyPaidSubscriptionTier(user.premiumFlags, subscription, this.productRegistry);
+		if (user.premiumFlags !== premiumFlags) {
+			patch.premium_flags = premiumFlags;
+		}
 		if (Object.keys(patch).length === 0) {
 			return;
 		}
@@ -803,18 +808,30 @@ export class StripeCheckoutService {
 	async getPriceIds(countryCode?: string, distribution?: string): Promise<PriceIdsResponse> {
 		const resolvedPrices = this.productRegistry.resolveLocalizedPriceIds(countryCode);
 		if (!resolvedPrices) throw new StripeError('Stripe price ids missing for supported currencies');
-		const [monthlyPrice, yearlyPrice, gift1MonthPrice, gift6MonthPrice, gift1YearPrice] = await Promise.all([
+		const [
+			monthlyPrice,
+			yearlyPrice,
+			gift1MonthPrice,
+			gift6MonthPrice,
+			gift1YearPrice,
+			ultraMonthlyPrice,
+			ultraYearlyPrice,
+		] = await Promise.all([
 			this.getStripePriceSummary(resolvedPrices.monthly),
 			this.getStripePriceSummary(resolvedPrices.yearly),
 			this.getStripePriceSummary(resolvedPrices.gift_1_month),
 			this.getStripePriceSummary(resolvedPrices.gift_6_month),
 			this.getStripePriceSummary(resolvedPrices.gift_1_year),
+			this.getStripePriceSummary(resolvedPrices.ultra_monthly),
+			this.getStripePriceSummary(resolvedPrices.ultra_yearly),
 		]);
 		return applyDistributionToQuote(
 			{
 				...resolvedPrices,
 				monthly_amount_minor: monthlyPrice?.unitAmountMinor ?? null,
 				yearly_amount_minor: yearlyPrice?.unitAmountMinor ?? null,
+				ultra_monthly_amount_minor: ultraMonthlyPrice?.unitAmountMinor ?? null,
+				ultra_yearly_amount_minor: ultraYearlyPrice?.unitAmountMinor ?? null,
 				gift_1_month_amount_minor: gift1MonthPrice?.unitAmountMinor ?? null,
 				gift_6_month_amount_minor: gift6MonthPrice?.unitAmountMinor ?? null,
 				gift_1_year_amount_minor: gift1YearPrice?.unitAmountMinor ?? null,

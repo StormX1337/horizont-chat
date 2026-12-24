@@ -20,6 +20,20 @@ export const MONTHLY_PLAN_DESCRIPTOR = msg({
 	message: 'Monthly',
 	comment: 'Title of the monthly plan in the Plutonium page plan panel, shown above the monthly price.',
 });
+export const ULTRA_YEARLY_PLAN_DESCRIPTOR = msg({
+	message: '{planName}, yearly',
+	comment: 'Title of the yearly plan of the higher Ultra tier on the premium page. {planName} is the plan name.',
+});
+export const ULTRA_MONTHLY_PLAN_DESCRIPTOR = msg({
+	message: '{planName}, monthly',
+	comment: 'Title of the monthly plan of the higher Ultra tier on the premium page. {planName} is the plan name.',
+});
+export const ULTRA_PLAN_NOTE_DESCRIPTOR = msg({
+	message:
+		'Everything in {premiumProductName}, plus files up to {fileSize} and messages up to {messageLength} characters.',
+	comment:
+		'Note under the price of the higher Ultra tier on the premium page. {premiumProductName} is the lower plan, {fileSize} a localized file size and {messageLength} a localized number.',
+});
 export const STREAM_BADGE_DESCRIPTOR = msg({
 	message: '{resolution} {fps} FPS',
 	comment:

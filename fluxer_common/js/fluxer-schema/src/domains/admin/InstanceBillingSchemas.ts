@@ -17,7 +17,7 @@ export const StripePriceIdSchema = z
 	.regex(/^price_[A-Za-z0-9]+$/);
 const BillingLegacyPriceSlotSchema = z
 	.string()
-	.regex(/^(monthly|yearly|gift_1_month|gift_6_month|gift_1_year)_[A-Z]{3}$/);
+	.regex(/^(monthly|yearly|ultra_monthly|ultra_yearly|gift_1_month|gift_6_month|gift_1_year)_[A-Z]{3}$/);
 const GiftMaxQuantitySchema = z.number().int().min(1).max(GIFT_CHECKOUT_MAX_QUANTITY);
 const BILLING_MAX_CHECKOUT_NOTICES = 300;
 const BILLING_MAX_CHECKOUT_NOTICE_LENGTH = 1000;
@@ -32,6 +32,8 @@ function maxKeys(max: number) {
 export const BillingPriceSetResponse = z.object({
 	monthly: StripePriceIdSchema.nullable(),
 	yearly: StripePriceIdSchema.nullable(),
+	ultra_monthly: StripePriceIdSchema.nullable(),
+	ultra_yearly: StripePriceIdSchema.nullable(),
 	gift_1_month: StripePriceIdSchema.nullable(),
 	gift_6_month: StripePriceIdSchema.nullable(),
 	gift_1_year: StripePriceIdSchema.nullable(),
@@ -41,6 +43,8 @@ export type BillingPriceSetResponse = z.infer<typeof BillingPriceSetResponse>;
 export const BillingPriceSetUpdateRequest = z.object({
 	monthly: StripePriceIdSchema.nullish(),
 	yearly: StripePriceIdSchema.nullish(),
+	ultra_monthly: StripePriceIdSchema.nullish(),
+	ultra_yearly: StripePriceIdSchema.nullish(),
 	gift_1_month: StripePriceIdSchema.nullish(),
 	gift_6_month: StripePriceIdSchema.nullish(),
 	gift_1_year: StripePriceIdSchema.nullish(),
@@ -199,6 +203,8 @@ export const StoredBillingConfigSchema = z.object({
 		z.object({
 			monthly: StripePriceIdSchema.nullable().default(null),
 			yearly: StripePriceIdSchema.nullable().default(null),
+			ultra_monthly: StripePriceIdSchema.nullable().default(null),
+			ultra_yearly: StripePriceIdSchema.nullable().default(null),
 			gift_1_month: StripePriceIdSchema.nullable().default(null),
 			gift_6_month: StripePriceIdSchema.nullable().default(null),
 			gift_1_year: StripePriceIdSchema.nullable().default(null),

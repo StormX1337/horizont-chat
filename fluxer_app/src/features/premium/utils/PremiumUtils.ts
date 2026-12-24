@@ -75,3 +75,7 @@ export function getStoreOwnedSubscription(
 export function getStoreName(provider: PremiumStoreSubscriptionState['provider']): string {
 	return provider === 'app_store' ? APP_STORE_NAME : GOOGLE_PLAY_NAME;
 }
+
+export function getUltraProductName(): string {
+	return `${getPremiumProductName()} Ultra`;
+}

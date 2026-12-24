@@ -17,9 +17,11 @@ use crate::{
 };
 use maud::{Markup, html};
 
-const PRICE_COLUMNS: [(&str, &str); 5] = [
+const PRICE_COLUMNS: [(&str, &str); 7] = [
     ("billing_price_monthly", "Monthly"),
     ("billing_price_yearly", "Yearly"),
+    ("billing_price_ultra_monthly", "Ultra monthly"),
+    ("billing_price_ultra_yearly", "Ultra yearly"),
     ("billing_price_gift_1_month", "Gift 1 month"),
     ("billing_price_gift_6_month", "Gift 6 months"),
     ("billing_price_gift_1_year", "Gift 1 year"),
@@ -308,6 +310,8 @@ fn price_row(currency: &str, set: &BillingPriceSet) -> Markup {
     let values = [
         set.monthly.as_deref(),
         set.yearly.as_deref(),
+        set.ultra_monthly.as_deref(),
+        set.ultra_yearly.as_deref(),
         set.gift_1_month.as_deref(),
         set.gift_6_month.as_deref(),
         set.gift_1_year.as_deref(),
@@ -334,7 +338,7 @@ fn price_table(billing: &InstanceBillingResponse) -> Markup {
             h4 class="text-sm font-medium text-neutral-900" { "Prices" }
             p class="text-xs text-neutral-500" {
                 "One row per currency, using Stripe price IDs from your own account. Monthly and yearly are the \
-                 subscription prices; the gift prices are one-time prices for buying gifts. Clear a currency to \
+                 subscription prices; the Ultra columns are the optional higher tier; the gift prices are one-time prices for buying gifts. Clear a currency to \
                  remove its row. Leave the table empty to use FLUXER_STRIPE_PRICES."
             }
             div class="overflow-x-auto" {
@@ -552,7 +556,7 @@ pub(crate) fn premium_billing_section(
                                 ))
                                 p class="text-xs text-neutral-500" {
                                     "Older price IDs that existing subscribers may still be on, one SLOT_CURRENCY=price ID per line. \
-                                     Repeat a slot for several IDs. Slots are monthly, yearly, gift_1_month, gift_6_month and gift_1_year."
+                                     Repeat a slot for several IDs. Slots are monthly, yearly, ultra_monthly, ultra_yearly, gift_1_month, gift_6_month and gift_1_year."
                                 }
                             }
                         }

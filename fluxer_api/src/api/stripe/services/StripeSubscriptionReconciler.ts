@@ -11,6 +11,7 @@ import {
 	getSubscriptionStartDate,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {applyPaidSubscriptionTier} from '@app/api/stripe/SubscriptionTier';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {UserPremiumTypes} from '@fluxer/constants/src/UserConstants';
 import {StripeError} from '@fluxer/errors/src/domains/payment/StripeError';
@@ -224,6 +225,10 @@ export class StripeSubscriptionReconciler {
 			(!user.premiumSince || user.premiumSince.getTime() > subscriptionStartDate.getTime())
 		) {
 			patch.premium_since = subscriptionStartDate;
+		}
+		const premiumFlags = applyPaidSubscriptionTier(user.premiumFlags, subscription, this.productRegistry);
+		if (user.premiumFlags !== premiumFlags) {
+			patch.premium_flags = premiumFlags;
 		}
 		if (Object.keys(patch).length === 0) {
 			return user;

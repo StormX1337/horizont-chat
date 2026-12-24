@@ -56,6 +56,8 @@ const OPERATOR_PRICES = {
 	GBP: {
 		monthly: 'price_opgbpmonthly',
 		yearly: 'price_opgbpyearly',
+		ultra_monthly: null,
+		ultra_yearly: null,
 		gift_1_month: 'price_opgbpgiftmonth',
 		gift_6_month: null,
 		gift_1_year: 'price_opgbpgiftyear',
@@ -63,6 +65,8 @@ const OPERATOR_PRICES = {
 	SEK: {
 		monthly: 'price_opsekmonthly',
 		yearly: 'price_opsekyearly',
+		ultra_monthly: null,
+		ultra_yearly: null,
 		gift_1_month: null,
 		gift_6_month: null,
 		gift_1_year: null,
@@ -70,6 +74,8 @@ const OPERATOR_PRICES = {
 	CHF: {
 		monthly: 'price_opchfmonthly',
 		yearly: 'price_opchfyearly',
+		ultra_monthly: null,
+		ultra_yearly: null,
 		gift_1_month: 'price_opchfgiftmonth',
 		gift_6_month: null,
 		gift_1_year: 'price_opchfgiftyear',
@@ -405,6 +411,8 @@ describe('operator billing catalog', () => {
 					GBP: {
 						monthly: 'price_opgbpmonthly',
 						yearly: 'price_opgbpyearly',
+						ultra_monthly: null,
+						ultra_yearly: null,
 						gift_1_month: null,
 						gift_6_month: null,
 						gift_1_year: null,
@@ -436,7 +444,19 @@ describe('operator billing catalog', () => {
 			const suffix = crypto.randomBytes(4).toString('hex');
 			const monthly = `price_mirrormiss${suffix}monthly`;
 			const yearly = `price_mirrormiss${suffix}yearly`;
-			useOperatorBilling({prices: {GBP: {monthly, yearly, gift_1_month: null, gift_6_month: null, gift_1_year: null}}});
+			useOperatorBilling({
+				prices: {
+					GBP: {
+						monthly,
+						yearly,
+						ultra_monthly: null,
+						ultra_yearly: null,
+						gift_1_month: null,
+						gift_6_month: null,
+						gift_1_year: null,
+					},
+				},
+			});
 			expect(await getBillingRepository().prices.findById(monthly)).toBeNull();
 			const account = await createAccount();
 			const state = await createBuilder<PremiumStateResponse>(harness, account.token)

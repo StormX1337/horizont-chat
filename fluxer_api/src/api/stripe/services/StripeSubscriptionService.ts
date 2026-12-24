@@ -19,7 +19,7 @@ import {
 	resolveListPriceId,
 	subscriptionDistributionMetadata,
 } from '@app/api/stripe/DistributionPricing';
-import type {ProductInfo, RecurringBillingCycle} from '@app/api/stripe/ProductRegistry';
+import type {ProductInfo, RecurringBillingCycle, SubscriptionTier} from '@app/api/stripe/ProductRegistry';
 import {
 	buildGiftTrialMetadata,
 	getGiftTrialPaidUntil,
@@ -36,6 +36,7 @@ import {
 	loadSubscriptionSchedule,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {applyTierFlag, getProductTier} from '@app/api/stripe/SubscriptionTier';
 import {type BillingCancelSource, enqueueBillingEmail} from '@app/api/stripe/services/BillingEmailService';
 import {CLEARED_CANCEL_METADATA, subscriptionCancelling} from '@app/api/stripe/services/BillingSubscriptionDetails';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
@@ -140,13 +141,21 @@ export class StripeSubscriptionService {
 		private stripe: Stripe | null,
 		private userRepository: UserRepository,
 		private productRegistry: {
-			getRecurringSubscriptionPriceId: (billingCycle: RecurringBillingCycle, currency: string) => string | null;
+			getRecurringSubscriptionPriceId: (
+				billingCycle: RecurringBillingCycle,
+				currency: string,
+				tier?: SubscriptionTier,
+			) => string | null;
 			getProduct: (priceId: string) => ProductInfo | null;
 		},
 		private cacheService: ICacheService,
 		private gatewayService: IGatewayService,
 		private distributionPriceSync: DistributionPriceSync | null = null,
 	) {}
+
+	private getPriceTier(priceId: string): SubscriptionTier {
+		return getProductTier(this.productRegistry.getProduct(priceId)) ?? 'plus';
+	}
 
 	private distributionMetadataForPriceChange(
 		currentPriceId: string,
@@ -298,6 +307,7 @@ export class StripeSubscriptionService {
 				premium_billing_cycle: null,
 				stripe_subscription_id: null,
 				premium_grace_ends_at: null,
+				premium_flags: applyTierFlag(user.premiumFlags, 'plus'),
 			};
 			if (user.premiumType !== UserPremiumTypes.LIFETIME) {
 				const now = new Date();
@@ -481,6 +491,7 @@ export class StripeSubscriptionService {
 		userId: UserID,
 		billingCycle: RecurringBillingCycle,
 		effectiveAt: BillingCycleChangeEffectiveAt = 'now',
+		requestedTier?: SubscriptionTier,
 	): Promise<void> {
 		if (!this.stripe) {
 			throw new StripePaymentNotAvailableError();
@@ -509,20 +520,40 @@ export class StripeSubscriptionService {
 			if (!currentBillingCycle) {
 				throw new StripeError('Unsupported recurring interval for subscription');
 			}
-			if (currentBillingCycle === billingCycle) {
+			const currentTier = this.getPriceTier(item.price.id);
+			const targetTier = requestedTier ?? currentTier;
+			const tierChanged = targetTier !== currentTier;
+			if (currentBillingCycle === billingCycle && !tierChanged) {
 				Logger.debug(
 					{userId, subscriptionId: user.stripeSubscriptionId, billingCycle},
 					'Skipping billing cycle change because the target cycle is already active',
 				);
 				return;
 			}
-			const baseTargetPriceId = this.productRegistry.getRecurringSubscriptionPriceId(billingCycle, item.price.currency);
+			const baseTargetPriceId = this.productRegistry.getRecurringSubscriptionPriceId(
+				billingCycle,
+				item.price.currency,
+				targetTier,
+			);
 			if (!baseTargetPriceId) {
 				throw new StripeInvalidProductConfigurationError();
 			}
 			const targetPriceId = await this.resolveCycleChangeTargetPriceId(item.price.id, baseTargetPriceId);
+			const isUpgrade = tierChanged && targetTier === 'ultra';
+			if (isUpgrade && subscription.status !== 'active' && subscription.status !== 'trialing') {
+				throw new StripeError('Subscription must be paid before it can be upgraded');
+			}
+			const upgradeNow =
+				isUpgrade &&
+				effectiveAt === 'now' &&
+				subscription.status === 'active' &&
+				!(currentBillingCycle === 'yearly' && billingCycle === 'monthly');
 			const scheduledChange = await loadSubscriptionSchedule(this.stripe, subscription.schedule);
-			if (scheduledChange && this.subscriptionScheduleHasFutureTargetPrice(scheduledChange, targetPriceId)) {
+			if (
+				!upgradeNow &&
+				scheduledChange &&
+				this.subscriptionScheduleHasFutureTargetPrice(scheduledChange, targetPriceId)
+			) {
 				const patch: Record<string, unknown> = {
 					premium_will_cancel: false,
 				};
@@ -548,7 +579,7 @@ export class StripeSubscriptionService {
 				);
 				return;
 			}
-			if (effectiveAt === 'period_end' || currentBillingCycle === 'yearly') {
+			if (!upgradeNow && (tierChanged || effectiveAt === 'period_end' || currentBillingCycle === 'yearly')) {
 				await this.scheduleBillingCycleChangeAtPeriodEnd({
 					user,
 					subscription,
@@ -559,7 +590,16 @@ export class StripeSubscriptionService {
 				});
 				return;
 			}
-			const clearCancellationParams = this.getClearCancellationUpdateParams(subscription) ?? {};
+			let updatableSubscription = subscription;
+			if (
+				upgradeNow &&
+				scheduledChange &&
+				(scheduledChange.status === 'active' || scheduledChange.status === 'not_started')
+			) {
+				await this.stripe.subscriptionSchedules.release(scheduledChange.id, {preserve_cancel_date: true});
+				updatableSubscription = await this.stripe.subscriptions.retrieve(subscription.id);
+			}
+			const clearCancellationParams = this.getClearCancellationUpdateParams(updatableSubscription) ?? {};
 			const distributionMetadata = this.distributionMetadataForPriceChange(item.price.id, targetPriceId);
 			const distributionMetadataPatch = distributionMetadata ? {metadata: distributionMetadata} : {};
 			const updatedSubscription = await this.stripe.subscriptions.update(user.stripeSubscriptionId, {
@@ -584,6 +624,9 @@ export class StripeSubscriptionService {
 				premium_billing_cycle: billingCycle,
 				premium_will_cancel: false,
 			};
+			if (tierChanged) {
+				patch['premium_flags'] = applyTierFlag(user.premiumFlags, targetTier);
+			}
 			const computedPremiumUntil = getSubscriptionPremiumPeriodEnd(updatedSubscription);
 			if (computedPremiumUntil) {
 				patch['premium_until'] = computedPremiumUntil;
@@ -600,6 +643,8 @@ export class StripeSubscriptionService {
 					subscriptionId: user.stripeSubscriptionId,
 					fromBillingCycle: currentBillingCycle,
 					toBillingCycle: billingCycle,
+					fromTier: currentTier,
+					toTier: targetTier,
 					targetPriceId,
 					premiumUntil: computedPremiumUntil,
 				},
@@ -666,7 +711,11 @@ export class StripeSubscriptionService {
 				return {status: 'ineligible', reason: 'unsupported_subscription'};
 			}
 			const currency = item.price.currency.toUpperCase() as Currency;
-			const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(billingCycle, currency);
+			const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(
+				billingCycle,
+				currency,
+				this.getPriceTier(item.price.id),
+			);
 			const targetPriceId = resolveListPriceId(item.price.id, baseListPriceId);
 			if (!targetPriceId) {
 				return {status: 'ineligible', reason: 'no_list_price'};
@@ -953,6 +1002,9 @@ export class StripeSubscriptionService {
 		targetPriceId: string;
 	}): Promise<Stripe.SubscriptionScheduleUpdateParams.Phase.AddInvoiceItem | null> {
 		if (!this.stripe || currentBillingCycle !== 'monthly' || targetBillingCycle !== 'yearly') {
+			return null;
+		}
+		if (this.getPriceTier(item.price.id) !== this.getPriceTier(targetPriceId)) {
 			return null;
 		}
 		if (subscription.trial_end != null && subscription.trial_end > Math.floor(Date.now() / 1000)) {
@@ -1255,7 +1307,8 @@ export class StripeSubscriptionService {
 			return null;
 		}
 		const currency = price.currency.toUpperCase() as Currency;
-		const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(billingCycle, currency);
+		const tier = this.getPriceTier(price.id);
+		const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(billingCycle, currency, tier);
 		const listPriceId = resolveListPriceId(price.id, baseListPriceId);
 		const listAmountMinor = listPriceId ? await this.getListPriceAmountMinor(listPriceId) : null;
 		const isGrandfathered = listPriceId != null && listPriceId !== price.id;
@@ -1264,6 +1317,7 @@ export class StripeSubscriptionService {
 			amount_minor: price.unit_amount,
 			currency,
 			billing_cycle: billingCycle,
+			tier,
 			is_grandfathered: isGrandfathered,
 			list_price_id: listPriceId,
 			list_amount_minor: listAmountMinor,

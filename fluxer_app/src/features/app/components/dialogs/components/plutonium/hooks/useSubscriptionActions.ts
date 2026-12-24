@@ -3,6 +3,7 @@
 import {showPremiumActionErrorModal} from '@app/features/app/components/dialogs/components/plutonium/utils/PremiumActionErrorModal';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
+import {getPremiumProductName, getUltraProductName} from '@app/features/premium/utils/PremiumUtils';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
 import {getFormattedLongDate} from '@fluxer/date_utils/src/DateFormatting';
@@ -105,6 +106,24 @@ const SWITCH_TO_LIST_PRICE_FAILED_MESSAGE_DESCRIPTOR = msg({
 	comment:
 		'Body of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.',
 });
+const TIER_UPGRADED_DESCRIPTOR = msg({
+	message: "You're on {planName} now.",
+	comment:
+		'Toast success shown after a premium subscription moved up to the higher Ultra tier. {planName} is the plan name.',
+});
+const TIER_DOWNGRADE_SCHEDULED_DESCRIPTOR = msg({
+	message: 'Your subscription will switch to {planName} at the next renewal.',
+	comment:
+		'Toast success shown after a premium subscription is scheduled to move down from the Ultra tier. {planName} is the plan name.',
+});
+const CHANGE_TIER_FAILED_TITLE_DESCRIPTOR = msg({
+	message: "Couldn't change your plan",
+	comment: 'Title of the generic fallback error modal shown when moving between premium tiers fails.',
+});
+const CHANGE_TIER_FAILED_MESSAGE_DESCRIPTOR = msg({
+	message: 'Something went wrong while changing your plan. Please try again in a moment.',
+	comment: 'Body of the generic fallback error modal shown when moving between premium tiers fails.',
+});
 const logger = new Logger('useSubscriptionActions');
 export const useSubscriptionActions = (countryCode?: string | null) => {
 	const {i18n} = useLingui();
@@ -114,6 +133,7 @@ export const useSubscriptionActions = (countryCode?: string | null) => {
 	const [loadingEndGrace, setLoadingEndGrace] = useState(false);
 	const [loadingChangeBillingCycle, setLoadingChangeBillingCycle] = useState<'monthly' | 'yearly' | null>(null);
 	const [loadingCancelPendingChange, setLoadingCancelPendingChange] = useState(false);
+	const [loadingChangeTier, setLoadingChangeTier] = useState(false);
 	const [loadingSwitchToListPrice, setLoadingSwitchToListPrice] = useState(false);
 	const handleOpenCustomerPortal = useCallback(async () => {
 		setLoadingPortal(true);
@@ -208,6 +228,33 @@ export const useSubscriptionActions = (countryCode?: string | null) => {
 		},
 		[countryCode, i18n],
 	);
+	const handleChangeSubscriptionTier = useCallback(
+		async (tier: 'plus' | 'ultra', billingCycle: 'monthly' | 'yearly') => {
+			setLoadingChangeTier(true);
+			try {
+				await PremiumCommands.changeSubscriptionTier(tier, billingCycle);
+				await PremiumCommands.refreshPremiumState(countryCode ?? undefined);
+				ToastCommands.success(
+					tier === 'ultra'
+						? i18n._(TIER_UPGRADED_DESCRIPTOR, {planName: getUltraProductName()})
+						: i18n._(TIER_DOWNGRADE_SCHEDULED_DESCRIPTOR, {planName: getPremiumProductName()}),
+				);
+			} catch (error) {
+				logger.error('Failed to change subscription tier', error);
+				showPremiumActionErrorModal(
+					error,
+					{
+						fallbackTitle: CHANGE_TIER_FAILED_TITLE_DESCRIPTOR,
+						fallbackMessage: CHANGE_TIER_FAILED_MESSAGE_DESCRIPTOR,
+					},
+					'app.plutonium.use-subscription-actions.change-tier.generic-error-modal',
+				);
+			} finally {
+				setLoadingChangeTier(false);
+			}
+		},
+		[countryCode, i18n],
+	);
 	const handleSwitchToListPrice = useCallback(async () => {
 		setLoadingSwitchToListPrice(true);
 		try {
@@ -266,6 +313,7 @@ export const useSubscriptionActions = (countryCode?: string | null) => {
 		loadingChangeBillingCycle,
 		loadingCancelPendingChange,
 		loadingSwitchToListPrice,
+		loadingChangeTier,
 		handleOpenCustomerPortal,
 		handleCancelSubscription,
 		handleEndPremiumGracePeriod,
@@ -273,5 +321,6 @@ export const useSubscriptionActions = (countryCode?: string | null) => {
 		handleChangeSubscriptionBillingCycle,
 		handleCancelPendingSubscriptionChange,
 		handleSwitchToListPrice,
+		handleChangeSubscriptionTier,
 	};
 };

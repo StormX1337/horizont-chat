@@ -21,6 +21,7 @@ import {
 	getSubscriptionPremiumPeriodEnd,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId, isMissingOrCancelledSubscriptionError} from '@app/api/stripe/StripeUtils';
+import {getProductTier} from '@app/api/stripe/SubscriptionTier';
 import {enqueueBillingEmail} from '@app/api/stripe/services/BillingEmailService';
 import {readGiftLinks, readGiftQuantity} from '@app/api/stripe/services/GiftCodeMinting';
 import {EU_WITHDRAWAL_WAIVER_TEXT_VERSION} from '@app/api/stripe/services/StripeCheckoutService';
@@ -411,6 +412,7 @@ export class StripeCheckoutWebhookHandler {
 				true,
 				null,
 				period.start,
+				productInfo.tier ?? 'plus',
 			);
 			return 'granted';
 		}
@@ -481,7 +483,11 @@ export class StripeCheckoutWebhookHandler {
 		if (!existingProduct) {
 			return false;
 		}
-		return existingProduct.type === productInfo.type;
+		return (
+			existingProduct.type === productInfo.type ||
+			(this.productRegistry.isRecurringSubscription(existingProduct) &&
+				getProductTier(existingProduct) !== getProductTier(productInfo))
+		);
 	}
 
 	private async refundDuplicateRecurringSubscriptionCheckout(

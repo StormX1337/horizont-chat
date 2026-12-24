@@ -25306,6 +25306,8 @@
 				"properties": {
 					"monthly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"yearly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
+					"ultra_monthly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
+					"ultra_yearly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_1_month": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_6_month": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_1_year": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]}
@@ -26303,11 +26305,21 @@
 				"properties": {
 					"monthly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"yearly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
+					"ultra_monthly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
+					"ultra_yearly": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_1_month": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_6_month": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]},
 					"gift_1_year": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/StripePriceIdSchema"}]}
 				},
-				"required": ["monthly", "yearly", "gift_1_month", "gift_6_month", "gift_1_year"],
+				"required": [
+					"monthly",
+					"yearly",
+					"ultra_monthly",
+					"ultra_yearly",
+					"gift_1_month",
+					"gift_6_month",
+					"gift_1_year"
+				],
 				"additionalProperties": false
 			},
 			"DistributionRuleSchema": {
@@ -26854,6 +26866,11 @@
 						"name": "PURCHASE_HELD",
 						"value": "16384",
 						"description": "Purchases are held while a payment of this user is disputed"
+					},
+					{
+						"name": "ULTRA",
+						"value": "32768",
+						"description": "User has the Ultra premium tier. It only counts while premium is active, and a Stripe subscription overwrites it"
 					}
 				]
 			},

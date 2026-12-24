@@ -26,6 +26,7 @@ import {
 	getSubscriptionStartDate,
 } from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {applyTierFlag, getProductTier, resolveSubscriptionTier} from '@app/api/stripe/SubscriptionTier';
 import {isExtensionInvoice, isExtensionSubscription} from '@app/api/stripe/services/BillingInvoiceDetails';
 import type {StripePremiumService} from '@app/api/stripe/services/StripePremiumService';
 import type {StripeSubscriptionReconciler} from '@app/api/stripe/services/StripeSubscriptionReconciler';
@@ -139,6 +140,9 @@ export class StripeSubscriptionWebhookHandler {
 				premiumSinceAnchor,
 				(subscriptionSnapshot ? getSubscriptionCurrentPeriodStart(subscriptionSnapshot) : null) ??
 					getInvoiceLatestLinePeriodStart(invoice),
+				subscriptionSnapshot
+					? resolveSubscriptionTier(subscriptionSnapshot)
+					: getProductTier(renewalContext.productInfo),
 			);
 		} catch (error) {
 			const latestUser = await this.userRepository.findUnique(renewalContext.userId);
@@ -636,6 +640,7 @@ export class StripeSubscriptionWebhookHandler {
 			premium_will_cancel: false,
 			stripe_subscription_id: null,
 			premium_billing_cycle: null,
+			premium_flags: applyTierFlag(targetUser.premiumFlags, 'plus'),
 		};
 		if (targetUser.premiumType === UserPremiumTypes.SUBSCRIPTION) {
 			const subscriptionEndedAt = subscription.ended_at ? new Date(subscription.ended_at * 1000) : new Date();

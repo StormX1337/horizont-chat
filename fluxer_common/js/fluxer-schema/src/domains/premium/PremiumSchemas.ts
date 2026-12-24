@@ -36,11 +36,29 @@ export type UrlResponse = z.infer<typeof UrlResponse>;
 export const PriceIdsResponse = z.object({
 	monthly: z.string().nullish().describe('Stripe price ID for the monthly subscription'),
 	yearly: z.string().nullish().describe('Stripe price ID for the yearly subscription'),
+	ultra_monthly: z
+		.string()
+		.nullish()
+		.describe('Stripe price ID for the monthly Ultra subscription, null when it is not sold'),
+	ultra_yearly: z
+		.string()
+		.nullish()
+		.describe('Stripe price ID for the yearly Ultra subscription, null when it is not sold'),
 	gift_1_month: z.string().nullish().describe('Stripe price ID for the 1 month gift'),
 	gift_6_month: z.string().nullish().describe('Stripe price ID for the 6 month gift, null when it is not sold'),
 	gift_1_year: z.string().nullish().describe('Stripe price ID for the 1 year gift'),
 	monthly_amount_minor: z.number().int().nullish().describe('Monthly price amount in the currency minor unit'),
 	yearly_amount_minor: z.number().int().nullish().describe('Yearly price amount in the currency minor unit'),
+	ultra_monthly_amount_minor: z
+		.number()
+		.int()
+		.nullish()
+		.describe('Ultra monthly price amount in the currency minor unit'),
+	ultra_yearly_amount_minor: z
+		.number()
+		.int()
+		.nullish()
+		.describe('Ultra yearly price amount in the currency minor unit'),
 	gift_1_month_amount_minor: z
 		.number()
 		.int()
@@ -81,12 +99,17 @@ export const PriceIdsQueryRequest = z.object({
 
 export type PriceIdsQueryRequest = z.infer<typeof PriceIdsQueryRequest>;
 
+export const SubscriptionTierSchema = z.enum(['plus', 'ultra']);
+
+export type SubscriptionTierSchema = z.infer<typeof SubscriptionTierSchema>;
+
 export const CurrentSubscriptionPriceResponse = z
 	.object({
 		price_id: z.string().describe('The Stripe price ID the user is currently billed against'),
 		amount_minor: z.number().int().describe('The amount the user is actually charged, in the currency minor unit'),
 		currency: PremiumCurrency.describe('Currency of the charged amount'),
 		billing_cycle: BillingCycleSchema.describe('The recurring billing cycle of the active subscription'),
+		tier: SubscriptionTierSchema.nullish().describe('Premium tier of the active subscription'),
 		is_grandfathered: z
 			.boolean()
 			.describe('Whether the user is on a legacy price that no longer matches the current list price'),
@@ -113,6 +136,8 @@ export const PendingSubscriptionChangeResponse = z
 		),
 		current_billing_cycle: BillingCycleSchema.nullable().describe('Current recurring billing cycle'),
 		target_billing_cycle: BillingCycleSchema.describe('Recurring billing cycle that will start later'),
+		current_tier: SubscriptionTierSchema.nullish().describe('Current premium tier, when known'),
+		target_tier: SubscriptionTierSchema.nullish().describe('Premium tier that will start later, when known'),
 		effective_at: z.string().describe('ISO timestamp when the pending change takes effect'),
 		current_price_id: z.string().nullable().describe('Current Stripe price ID, when known'),
 		target_price_id: z.string().nullable().describe('Stripe price ID that will be used after the change'),
@@ -144,6 +169,9 @@ export type PendingSubscriptionChangeResponse = z.infer<typeof PendingSubscripti
 
 export const ChangeSubscriptionRequest = z.object({
 	billing_cycle: BillingCycleSchema.describe('The recurring billing cycle to switch the active subscription to'),
+	tier: SubscriptionTierSchema.optional().describe(
+		'The premium tier to switch to, the current tier when left out. Moving down always takes effect at the end of the paid period',
+	),
 	effective_at: z
 		.enum(['now', 'period_end'])
 		.optional()

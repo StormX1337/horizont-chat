@@ -135,7 +135,7 @@ describe('Limit config storage', () => {
 		const loaded = load(savedAgain, mirror);
 		expect(limitsOf(loaded, 'default')).toEqual(DEFAULT_RESTRICTED_LIMITS);
 		expect(limitsOf(loaded, 'premium')).toEqual(DEFAULT_STOCK_LIMITS);
-		expect(loaded.traitDefinitions).toEqual(['premium']);
+		expect(loaded.traitDefinitions).toEqual(['premium', 'ultra']);
 	});
 
 	test('overrides saved in the current format are never reinterpreted', () => {
@@ -181,7 +181,7 @@ describe('Limit config storage', () => {
 		const savedInMirror = buildStoredLimitConfig(withLimits(fullConfig(mirror), 'premium', edits), null, mirror);
 		expect(limitsOf(load(savedInMirror, everyone), 'premium')).toBeUndefined();
 		const savedInEveryone = buildStoredLimitConfig(fullConfig(everyone), savedInMirror, everyone);
-		expect(savedInEveryone.traitDefinitions).toEqual(['premium']);
+		expect(savedInEveryone.traitDefinitions).toEqual(['premium', 'ultra']);
 		expect(limitsOf(savedInEveryone, 'premium')).toEqual(edits);
 		expect(limitsOf(load(savedInEveryone, mirror), 'premium')).toEqual({...DEFAULT_STOCK_LIMITS, ...edits});
 	});

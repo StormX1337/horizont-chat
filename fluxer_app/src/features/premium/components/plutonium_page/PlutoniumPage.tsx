@@ -7,7 +7,11 @@ import {useCheckoutActions} from '@app/features/app/components/dialogs/component
 import {usePremiumData} from '@app/features/app/components/dialogs/components/plutonium/hooks/usePremiumData';
 import GeoIP from '@app/features/app/state/GeoIP';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
+import {LimitContext} from '@app/features/app/utils/LimitContext';
+import {LimitResolver} from '@app/features/app/utils/LimitResolverAdapter';
+import {formatNumber} from '@app/features/i18n/utils/IntlCache';
 import {getLocaleDirection} from '@app/features/i18n/utils/LocaleDirection';
+import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import * as PlutoniumPageCommands from '@app/features/premium/commands/PlutoniumPageCommands';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
@@ -42,6 +46,9 @@ import {
 	TAG_FOOTNOTE_DESCRIPTOR,
 	TAG_FOOTNOTE_LINK_DESCRIPTOR,
 	TAG_FOOTNOTE_VISIONARY_DESCRIPTOR,
+	ULTRA_MONTHLY_PLAN_DESCRIPTOR,
+	ULTRA_PLAN_NOTE_DESCRIPTOR,
+	ULTRA_YEARLY_PLAN_DESCRIPTOR,
 	VISIONARY_THANKS_DESCRIPTOR,
 	YEARLY_PLAN_DESCRIPTOR,
 	YEARLY_PRICE_DESCRIPTOR,
@@ -61,7 +68,11 @@ import PremiumState from '@app/features/premium/state/PremiumState';
 import {forgetPurchaseIntent, type PurchasePlan, peekPurchaseIntent} from '@app/features/premium/state/PurchaseIntent';
 import {MANAGE_SUBSCRIPTION_DESCRIPTOR} from '@app/features/premium/utils/PremiumMessageDescriptors';
 import {savingsPercent as computeSavingsPercent} from '@app/features/premium/utils/PremiumSavings';
-import {getPremiumProductFullName, getPremiumProductName} from '@app/features/premium/utils/PremiumUtils';
+import {
+	getPremiumProductFullName,
+	getPremiumProductName,
+	getUltraProductName,
+} from '@app/features/premium/utils/PremiumUtils';
 import {getSubscriptionStatus} from '@app/features/premium/utils/SubscriptionStatus';
 import {getPremiumPageVariables} from '@app/features/theme/utils/InstanceBrandColors';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
@@ -70,6 +81,7 @@ import {ArrowLeftIcon} from '@app/features/ui/icons/DirectionalIcons';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
 import Users from '@app/features/user/state/Users';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
+import {ATTACHMENT_MAX_SIZE_ULTRA, MAX_MESSAGE_LENGTH_ULTRA} from '@fluxer/constants/src/LimitConstants';
 import {getFormattedLongDate} from '@fluxer/date_utils/src/DateFormatting';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
@@ -108,7 +120,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 	const heroRef = useRef<HTMLElement | null>(null);
 	const [pendingPlan, setPendingPlan] = useState<PurchasePlan | null>(null);
 	const subscriptionStatus = getSubscriptionStatus(currentUser, premiumState);
-	const {priceIds, monthlyPrice, yearlyPrice} = usePremiumData({premiumState});
+	const {priceIds, monthlyPrice, yearlyPrice, ultraMonthlyPrice, ultraYearlyPrice} = usePremiumData({premiumState});
 	const {loadingCheckout, handleSelectPlan} = useCheckoutActions(priceIds, countryCode, isMobile, {
 		hasGiftTime: subscriptionStatus.isGiftSubscription,
 	});
@@ -250,16 +262,43 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 			)}
 		</p>
 	);
-	const renderPlan = (plan: 'yearly' | 'monthly') => {
-		const yearly = plan === 'yearly';
+	const ultraContext = LimitContext.ultra();
+	const ultraNote = i18n._(ULTRA_PLAN_NOTE_DESCRIPTOR, {
+		premiumProductName: getPremiumProductName(),
+		fileSize: formatFileSize(
+			locale,
+			LimitResolver.resolve({
+				key: 'max_attachment_file_size',
+				fallback: ATTACHMENT_MAX_SIZE_ULTRA,
+				context: ultraContext,
+			}),
+		),
+		messageLength: formatNumber(
+			LimitResolver.resolve({key: 'max_message_length', fallback: MAX_MESSAGE_LENGTH_ULTRA, context: ultraContext}),
+			locale,
+		),
+	});
+	const renderPlan = (plan: 'yearly' | 'monthly' | 'ultra_yearly' | 'ultra_monthly') => {
+		const ultra = plan === 'ultra_yearly' || plan === 'ultra_monthly';
+		const yearly = plan === 'yearly' || plan === 'ultra_yearly';
+		const plusPrice = yearly ? yearlyPrice : monthlyPrice;
+		const ultraPrice = yearly ? ultraYearlyPrice : ultraMonthlyPrice;
+		const amount = ultra ? ultraPrice : plusPrice;
+		if (amount === null) return null;
+		const planName = ultra
+			? i18n._(yearly ? ULTRA_YEARLY_PLAN_DESCRIPTOR : ULTRA_MONTHLY_PLAN_DESCRIPTOR, {
+					planName: getUltraProductName(),
+				})
+			: i18n._(yearly ? YEARLY_PLAN_DESCRIPTOR : MONTHLY_PLAN_DESCRIPTOR);
 		const [before, after] = yearly
 			? splitTemplate(i18n._(YEARLY_PRICE_DESCRIPTOR, {yearlyPrice: '\u0000'}), '\u0000')
 			: splitTemplate(i18n._(MONTHLY_PRICE_DESCRIPTOR, {monthlyPrice: '\u0000'}), '\u0000');
-		const note = yearly ? priceSavingText : null;
+		const plusNote = yearly ? priceSavingText : null;
+		const note = ultra ? ultraNote : plusNote;
 		return (
 			<div className={clsx(styles.plan, yearly && styles.planYearly)} data-flx={`premium.plutonium-page.plan.${plan}`}>
 				<h2 className={styles.planName} data-flx="premium.plutonium-page.plan.name">
-					{i18n._(yearly ? YEARLY_PLAN_DESCRIPTOR : MONTHLY_PLAN_DESCRIPTOR)}
+					{planName}
 				</h2>
 				<p
 					className={clsx(styles.planPrice, !pricesLoaded && styles.pending)}
@@ -273,7 +312,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 						</span>
 					)}
 					<span className={styles.priceAmount} data-flx="premium.plutonium-page.plan.price-amount">
-						{yearly ? yearlyPrice : monthlyPrice}
+						{amount}
 					</span>
 					{after && (
 						<span className={styles.pricePeriod} data-flx="premium.plutonium-page.plan.price-after">
@@ -341,6 +380,12 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 					{renderPlan('yearly')}
 					{renderPlan('monthly')}
 				</div>
+				{ultraMonthlyPrice !== null && ultraYearlyPrice !== null && (
+					<div className={clsx(styles.plans, styles.plansUltra)} data-flx="premium.plutonium-page.plans.ultra">
+						{renderPlan('ultra_yearly')}
+						{renderPlan('ultra_monthly')}
+					</div>
+				)}
 				<div className={styles.panelFoot} data-flx="premium.plutonium-page.panel.foot">
 					{purchaseBlockedNote && (
 						<p className={styles.notice} role="note" data-flx="premium.plutonium-page.hero.purchase-blocked">

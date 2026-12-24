@@ -499,6 +499,13 @@ export class StripeGiftService {
 			);
 			return null;
 		}
+		if ((user.premiumFlags & PremiumFlags.ULTRA) !== 0) {
+			Logger.debug(
+				{userId: user.id, giftCode: code},
+				'Keeping gift time for after the Ultra subscription instead of making Ultra free for the gift duration',
+			);
+			return null;
+		}
 		Logger.debug(
 			{
 				userId: user.id,

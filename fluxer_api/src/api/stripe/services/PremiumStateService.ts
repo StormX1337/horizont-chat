@@ -19,10 +19,11 @@ import {
 import {isPurchaseHeld} from '@app/api/premium/PurchaseHold';
 import {getEffectiveBillingConfig, isBillingActive} from '@app/api/stripe/BillingConfigCache';
 import {applyDistributionToQuote, resolveListPriceId} from '@app/api/stripe/DistributionPricing';
-import {getProductRegistry, type RecurringBillingCycle} from '@app/api/stripe/ProductRegistry';
+import {getProductRegistry, type RecurringBillingCycle, type SubscriptionTier} from '@app/api/stripe/ProductRegistry';
 import {getCachedStripePriceSummary} from '@app/api/stripe/StripePriceSummaryCache';
 import {getPrimarySubscriptionItem, loadSubscriptionSchedule} from '@app/api/stripe/StripeSubscriptionPeriod';
 import {extractId} from '@app/api/stripe/StripeUtils';
+import {getProductTier} from '@app/api/stripe/SubscriptionTier';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {checkHasActivePaidPremium} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
@@ -271,7 +272,11 @@ export class PremiumStateService {
 		const store = extensionState.subscription;
 		const listPriceSwitch = this.resolveListPriceSwitch(subscription, subscriptionPrice, pendingSubscriptionChange);
 		const pendingBillingCycleChange =
-			pendingSubscriptionChange?.change_kind === 'billing_cycle' ? pendingSubscriptionChange : null;
+			pendingSubscriptionChange?.change_kind === 'billing_cycle' ||
+			(pendingSubscriptionChange != null &&
+				(pendingSubscriptionChange.target_tier ?? 'plus') !== (pendingSubscriptionChange.current_tier ?? 'plus'))
+				? pendingSubscriptionChange
+				: null;
 		const activePaidPremium = checkHasActivePaidPremium(user);
 		const isEffectivePremium = user.isPremium();
 		const actualPremiumEndAt = user.effectivePremiumUntil;
@@ -509,8 +514,13 @@ export class PremiumStateService {
 			return null;
 		}
 		const currency = (price?.currency ?? subscription.currency ?? 'usd').toUpperCase();
-		const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(billingCycle, currency);
 		const currentPriceId = price?.provider_id ?? subscription.primary_price_id;
+		const tier = this.getPriceTier(currentPriceId ?? null);
+		const baseListPriceId = this.productRegistry.getRecurringSubscriptionPriceId(
+			billingCycle,
+			currency,
+			tier ?? 'plus',
+		);
 		const listPriceId = resolveListPriceId(currentPriceId ?? null, baseListPriceId);
 		const listPrice = listPriceId ? await this.billingRepository.prices.findById(listPriceId) : null;
 		const itemAmount = subscription.items?.[0]?.[3] ?? null;
@@ -523,6 +533,7 @@ export class PremiumStateService {
 			amount_minor: amountMinor,
 			currency: currency as Currency,
 			billing_cycle: billingCycle,
+			tier,
 			is_grandfathered: listPriceId != null && listPriceId !== (price?.provider_id ?? subscription.primary_price_id),
 			list_price_id: listPriceId,
 			list_amount_minor: nullableNumber(listPrice?.unit_amount),
@@ -566,6 +577,10 @@ export class PremiumStateService {
 			);
 			return null;
 		}
+	}
+
+	private getPriceTier(priceId: string | null): SubscriptionTier | null {
+		return priceId ? getProductTier(this.productRegistry.getProduct(priceId)) : null;
 	}
 
 	private async mapPendingSubscriptionChange(
@@ -617,6 +632,8 @@ export class PremiumStateService {
 			change_kind: changeKind,
 			current_billing_cycle: currentBillingCycle,
 			target_billing_cycle: targetBillingCycle,
+			current_tier: this.getPriceTier(currentPriceDetails.priceId),
+			target_tier: this.getPriceTier(targetPriceDetails.priceId),
 			effective_at: new Date(futurePhase.start_date * 1000).toISOString(),
 			current_price_id: currentPriceDetails.priceId,
 			target_price_id: targetPriceDetails.priceId,
@@ -764,18 +781,30 @@ export class PremiumStateService {
 		if (!resolved) {
 			return null;
 		}
-		const [monthlyAmount, yearlyAmount, gift1MonthAmount, gift6MonthAmount, gift1YearAmount] = await Promise.all([
+		const [
+			monthlyAmount,
+			yearlyAmount,
+			gift1MonthAmount,
+			gift6MonthAmount,
+			gift1YearAmount,
+			ultraMonthlyAmount,
+			ultraYearlyAmount,
+		] = await Promise.all([
 			this.resolvePriceAmountMinor(resolved.monthly),
 			this.resolvePriceAmountMinor(resolved.yearly),
 			this.resolvePriceAmountMinor(resolved.gift_1_month),
 			this.resolvePriceAmountMinor(resolved.gift_6_month),
 			this.resolvePriceAmountMinor(resolved.gift_1_year),
+			this.resolvePriceAmountMinor(resolved.ultra_monthly),
+			this.resolvePriceAmountMinor(resolved.ultra_yearly),
 		]);
 		return applyDistributionToQuote(
 			{
 				...resolved,
 				monthly_amount_minor: monthlyAmount,
 				yearly_amount_minor: yearlyAmount,
+				ultra_monthly_amount_minor: ultraMonthlyAmount,
+				ultra_yearly_amount_minor: ultraYearlyAmount,
 				gift_1_month_amount_minor: gift1MonthAmount,
 				gift_6_month_amount_minor: gift6MonthAmount,
 				gift_1_year_amount_minor: gift1YearAmount,

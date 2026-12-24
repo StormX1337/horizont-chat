@@ -8,7 +8,7 @@ import {Logger} from '@app/api/Logger';
 import type {User} from '@app/api/models/User';
 import {getBillingBranding} from '@app/api/stripe/BillingBranding';
 import {getEffectiveBillingConfig} from '@app/api/stripe/BillingConfigCache';
-import {type ProductRegistry, ProductType} from '@app/api/stripe/ProductRegistry';
+import {type ProductInfo, type ProductRegistry, ProductType} from '@app/api/stripe/ProductRegistry';
 import {
 	getPrimarySubscriptionItem,
 	getSubscriptionBillingCycle,
@@ -68,7 +68,13 @@ const ENDED_INVOICE_STATUSES = new Set<string>(['void', 'uncollectible', 'open',
 const REFUND_CANCEL_WAIT_RETRIES = 4;
 const ENDED_SUBSCRIPTION_STATUSES = new Set<string>(['canceled', 'incomplete_expired']);
 
+function tierName(premiumName: string, product: ProductInfo | null | undefined): string {
+	return product?.tier === 'ultra' ? `${premiumName} Ultra` : premiumName;
+}
+
 const PLAN_BY_PRODUCT_TYPE: Record<ProductType, PlutoniumPlan> = {
+	[ProductType.ULTRA_MONTHLY_SUBSCRIPTION]: 'monthly',
+	[ProductType.ULTRA_YEARLY_SUBSCRIPTION]: 'yearly',
 	[ProductType.MONTHLY_SUBSCRIPTION]: 'monthly',
 	[ProductType.YEARLY_SUBSCRIPTION]: 'yearly',
 	[ProductType.GIFT_1_MONTH]: 'gift_1_month',
@@ -329,7 +335,7 @@ export class BillingEmailService {
 			recipient,
 			'plutonium_payment_receipt',
 			{
-				premiumName,
+				premiumName: tierName(premiumName, line.product),
 				plan: PLAN_BY_PRODUCT_TYPE[line.product.type],
 				invoiceNumber: document?.number ?? (this.documents ? null : (invoice.number ?? null)),
 				paidAt: invoicePaidAt(invoice),
@@ -467,7 +473,7 @@ export class BillingEmailService {
 				recipient,
 				'plutonium_refund_receipt',
 				{
-					premiumName,
+					premiumName: tierName(premiumName, line?.product),
 					plan: PLAN_BY_PRODUCT_TYPE[productType],
 					invoiceNumber: creditNote?.originalNumber ?? invoice?.number ?? null,
 					refundedAt: new Date(refund.created * 1000),
@@ -764,7 +770,7 @@ export class BillingEmailService {
 			recipient,
 			'plutonium_payment_receipt',
 			{
-				premiumName,
+				premiumName: tierName(premiumName, product),
 				plan: product && !manualOrder ? PLAN_BY_PRODUCT_TYPE[product.type] : 'gift_bundle',
 				invoiceNumber: document?.number ?? null,
 				paidAt,

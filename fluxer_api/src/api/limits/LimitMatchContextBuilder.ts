@@ -12,7 +12,7 @@ export function createLimitMatchContext({
 	user?: User | null;
 	guildFeatures?: Iterable<string> | null;
 }): LimitMatchContext {
-	const traits = resolveEffectiveUserTraits(user?.traits, user != null && checkIsPremium(user));
+	const traits = resolveEffectiveUserTraits(user?.traits, user != null && checkIsPremium(user), user?.premiumFlags);
 	const guildFeatureSet = new Set<string>();
 	if (guildFeatures) {
 		for (const feature of guildFeatures) {

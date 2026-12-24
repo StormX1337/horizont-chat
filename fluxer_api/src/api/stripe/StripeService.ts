@@ -118,7 +118,12 @@ export class StripeService {
 		if (!user?.premiumBillingCycle || user.premiumBillingCycle === productInfo.billingCycle) {
 			return null;
 		}
-		await this.subscriptions.changeBillingCycle(params.userId, productInfo.billingCycle, 'period_end');
+		await this.subscriptions.changeBillingCycle(
+			params.userId,
+			productInfo.billingCycle,
+			'period_end',
+			productInfo.tier ?? 'plus',
+		);
 		return `${Config.endpoints.webApp}/premium-callback?status=success`;
 	}
 }

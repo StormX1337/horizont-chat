@@ -289,6 +289,8 @@ fn parse_price_rows(
         let set = BillingPriceSet {
             monthly: parse_optional_price_id(column("billing_price_monthly", index))?,
             yearly: parse_optional_price_id(column("billing_price_yearly", index))?,
+            ultra_monthly: parse_optional_price_id(column("billing_price_ultra_monthly", index))?,
+            ultra_yearly: parse_optional_price_id(column("billing_price_ultra_yearly", index))?,
             gift_1_month: parse_optional_price_id(column("billing_price_gift_1_month", index))?,
             gift_6_month: parse_optional_price_id(column("billing_price_gift_6_month", index))?,
             gift_1_year: parse_optional_price_id(column("billing_price_gift_1_year", index))?,
@@ -343,7 +345,7 @@ fn parse_country_currencies(value: &str) -> Result<Option<BTreeMap<String, Strin
 fn parse_legacy_slot(value: &str) -> Result<String, String> {
     let invalid = || {
         format!(
-            "Invalid legacy price slot \"{value}\": use monthly, yearly, gift_1_month, gift_6_month or gift_1_year followed by _ and a currency, such as monthly_GBP"
+            "Invalid legacy price slot \"{value}\": use monthly, yearly, ultra_monthly, ultra_yearly, gift_1_month, gift_6_month or gift_1_year followed by _ and a currency, such as monthly_GBP"
         )
     };
     let (slot, currency) = value.rsplit_once('_').ok_or_else(invalid)?;

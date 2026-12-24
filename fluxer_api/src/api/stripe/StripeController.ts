@@ -672,7 +672,7 @@ export function StripeController(app: HonoApp) {
 		OpenAPI({
 			operationId: 'change_subscription_billing_cycle',
 			summary: 'Change subscription billing cycle',
-			description: 'Switches the subscription between monthly and yearly billing.',
+			description: 'Switches the subscription between monthly and yearly billing, or between premium tiers.',
 			responseSchema: null,
 			statusCode: 204,
 			security: ['bearerToken', 'sessionToken'],
@@ -681,8 +681,8 @@ export function StripeController(app: HonoApp) {
 		Validator('json', ChangeSubscriptionRequest),
 		async (ctx) => {
 			const userId = ctx.get('user').id;
-			const {billing_cycle, effective_at} = ctx.req.valid('json');
-			await ctx.get('stripeService').subscriptions.changeBillingCycle(userId, billing_cycle, effective_at);
+			const {billing_cycle, effective_at, tier} = ctx.req.valid('json');
+			await ctx.get('stripeService').subscriptions.changeBillingCycle(userId, billing_cycle, effective_at, tier);
 			return ctx.body(null, 204);
 		},
 	);

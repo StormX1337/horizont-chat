@@ -35,6 +35,8 @@ export interface PremiumData {
 	priceIds: PriceIds | null;
 	monthlyPrice: string;
 	yearlyPrice: string;
+	ultraMonthlyPrice: string | null;
+	ultraYearlyPrice: string | null;
 	giftMonthlyPrice: string;
 	giftSixMonthPrice: string;
 	giftYearlyPrice: string;
@@ -58,6 +60,12 @@ export const usePremiumData = ({
 	const yearlyPrice = useMemo(() => {
 		return formatPriceLabel(priceIds?.yearly_amount_minor, priceIds?.currency, locale, countryCode);
 	}, [countryCode, locale, priceIds?.currency, priceIds?.yearly_amount_minor]);
+	const ultraMonthlyPrice = priceIds?.ultra_monthly
+		? formatOptionalPriceLabel(priceIds.ultra_monthly_amount_minor, priceIds.currency, locale, countryCode)
+		: null;
+	const ultraYearlyPrice = priceIds?.ultra_yearly
+		? formatOptionalPriceLabel(priceIds.ultra_yearly_amount_minor, priceIds.currency, locale, countryCode)
+		: null;
 	const giftMonthlyPrice = useMemo(() => {
 		return formatPriceLabel(priceIds?.gift_1_month_amount_minor, priceIds?.gift_currency, locale, countryCode);
 	}, [countryCode, locale, priceIds?.gift_1_month_amount_minor, priceIds?.gift_currency]);
@@ -92,6 +100,8 @@ export const usePremiumData = ({
 		priceIds,
 		monthlyPrice,
 		yearlyPrice,
+		ultraMonthlyPrice,
+		ultraYearlyPrice,
 		giftMonthlyPrice,
 		giftSixMonthPrice,
 		giftYearlyPrice,

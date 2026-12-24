@@ -14,12 +14,15 @@ import type Stripe from 'stripe';
 export enum ProductType {
 	MONTHLY_SUBSCRIPTION = 'monthly_subscription',
 	YEARLY_SUBSCRIPTION = 'yearly_subscription',
+	ULTRA_MONTHLY_SUBSCRIPTION = 'ultra_monthly_subscription',
+	ULTRA_YEARLY_SUBSCRIPTION = 'ultra_yearly_subscription',
 	GIFT_1_MONTH = 'gift_1_month',
 	GIFT_6_MONTH = 'gift_6_month',
 	GIFT_1_YEAR = 'gift_1_year',
 }
 
 export type RecurringBillingCycle = 'monthly' | 'yearly';
+export type SubscriptionTier = 'plus' | 'ultra';
 
 export interface ProductInfo {
 	type: ProductType;
@@ -27,6 +30,7 @@ export interface ProductInfo {
 	isGift: boolean;
 	currency: Currency;
 	billingCycle?: RecurringBillingCycle;
+	tier?: SubscriptionTier;
 	distribution?: ProductDistribution;
 }
 
@@ -42,6 +46,20 @@ const SLOT_PRODUCTS: Record<string, Omit<ProductInfo, 'currency'> | undefined> =
 		durationMonths: 12,
 		isGift: false,
 		billingCycle: 'yearly',
+	},
+	ultra_monthly: {
+		type: ProductType.ULTRA_MONTHLY_SUBSCRIPTION,
+		durationMonths: 1,
+		isGift: false,
+		billingCycle: 'monthly',
+		tier: 'ultra',
+	},
+	ultra_yearly: {
+		type: ProductType.ULTRA_YEARLY_SUBSCRIPTION,
+		durationMonths: 12,
+		isGift: false,
+		billingCycle: 'yearly',
+		tier: 'ultra',
 	},
 	gift_1_month: {
 		type: ProductType.GIFT_1_MONTH,
@@ -80,6 +98,8 @@ function parseLegacySlot(slot: string): ProductInfo | null {
 export interface ResolvedPriceIds {
 	monthly: string | null;
 	yearly: string | null;
+	ultra_monthly: string | null;
+	ultra_yearly: string | null;
 	gift_1_month: string | null;
 	gift_6_month: string | null;
 	gift_1_year: string | null;
@@ -166,10 +186,17 @@ export class ProductRegistry {
 		return !info.isGift;
 	}
 
-	getRecurringSubscriptionPriceId(billingCycle: RecurringBillingCycle, currency: string): string | null {
+	getRecurringSubscriptionPriceId(
+		billingCycle: RecurringBillingCycle,
+		currency: string,
+		tier: SubscriptionTier = 'plus',
+	): string | null {
 		const set = this.getPriceSet(currency);
 		if (!set) {
 			return null;
+		}
+		if (tier === 'ultra') {
+			return billingCycle === 'monthly' ? set.ultra_monthly : set.ultra_yearly;
 		}
 		return billingCycle === 'monthly' ? set.monthly : set.yearly;
 	}
@@ -187,6 +214,8 @@ export class ProductRegistry {
 		return {
 			monthly: recurringPrices.monthly,
 			yearly: recurringPrices.yearly,
+			ultra_monthly: this.getRecurringSubscriptionPriceId('monthly', recurringPrices.currency, 'ultra'),
+			ultra_yearly: this.getRecurringSubscriptionPriceId('yearly', recurringPrices.currency, 'ultra'),
 			gift_1_month: giftPrices?.gift_1_month ?? null,
 			gift_6_month: giftPrices?.gift_6_month ?? null,
 			gift_1_year: giftPrices?.gift_1_year ?? null,

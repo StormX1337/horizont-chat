@@ -13,8 +13,13 @@ import {
 	CLAIM_ACCOUNT_TO_PURCHASE_OR_REDEEM_PREMIUM_DESCRIPTOR,
 	PREMIUM_SUBSCRIPTION_DESCRIPTOR,
 } from '@app/features/premium/utils/PremiumMessageDescriptors';
-import {getPremiumProductFullName, getPremiumProductName} from '@app/features/premium/utils/PremiumUtils';
+import {
+	getPremiumProductFullName,
+	getPremiumProductName,
+	getUltraProductName,
+} from '@app/features/premium/utils/PremiumUtils';
 import type {GracePeriodInfo} from '@app/features/premium/utils/SubscriptionStatus';
+import {Button} from '@app/features/ui/button/Button';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import Users from '@app/features/user/state/Users';
@@ -64,6 +69,34 @@ const SWITCH_PRICE_DESCRIPTOR = msg({
 	message: 'Switch price',
 	comment: 'Button confirming a move of an active subscription down to the current price.',
 });
+const UPGRADE_TIER_TITLE_DESCRIPTOR = msg({
+	message: 'Upgrade to {planName}?',
+	comment:
+		'Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.',
+});
+const DOWNGRADE_TIER_TITLE_DESCRIPTOR = msg({
+	message: 'Switch to {planName}?',
+	comment: 'Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.',
+});
+const UPGRADE_TIER_BODY_DESCRIPTOR = msg({
+	message:
+		'The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal.',
+	comment:
+		'Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.',
+});
+const DOWNGRADE_TIER_BODY_DESCRIPTOR = msg({
+	message: 'Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}.',
+	comment:
+		'Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.',
+});
+const UPGRADE_TIER_DESCRIPTOR = msg({
+	message: 'Upgrade to {planName}',
+	comment: 'Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.',
+});
+const DOWNGRADE_TIER_DESCRIPTOR = msg({
+	message: 'Switch to {planName}',
+	comment: 'Billing button that moves an active subscription down a tier. {planName} is the plan name.',
+});
 const VISIONARY_DESCRIPTOR = msg({
 	message: 'Visionary',
 	comment:
@@ -89,6 +122,9 @@ interface SubscriptionCardProps {
 	yearlyPrice: string;
 	monthlyAmountMinor: number | null;
 	yearlyAmountMinor: number | null;
+	tier: 'plus' | 'ultra';
+	otherTierMonthlyPrice: string | null;
+	otherTierYearlyPrice: string | null;
 	priceCurrency: string | null;
 	currentSubscriptionAmountMinor: number | null;
 	currentSubscriptionCurrency: string | null;
@@ -140,6 +176,9 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = observer(
 		yearlyPrice,
 		monthlyAmountMinor,
 		yearlyAmountMinor,
+		tier,
+		otherTierMonthlyPrice,
+		otherTierYearlyPrice,
 		priceCurrency,
 		currentSubscriptionAmountMinor,
 		currentSubscriptionCurrency,
@@ -175,7 +214,8 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = observer(
 		billingUnavailable = false,
 	}) => {
 		const {i18n} = useLingui();
-		const {loadingSwitchToListPrice, handleSwitchToListPrice} = useSubscriptionActions();
+		const {loadingSwitchToListPrice, handleSwitchToListPrice, loadingChangeTier, handleChangeSubscriptionTier} =
+			useSubscriptionActions();
 		const {isInGracePeriod, isExpired: isFullyExpired, graceEndDate} = gracePeriodInfo;
 		const tooltipText: string | (() => React.ReactNode) =
 			purchaseDisabledTooltip != null
@@ -362,13 +402,51 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = observer(
 			);
 		}, [handleSwitchToListPrice, i18n, listPriceCurrentLabel, listPriceEffectiveDate, listPriceNewLabel]);
 
+		const otherTier = tier === 'ultra' ? 'plus' : 'ultra';
+		const otherTierName = otherTier === 'ultra' ? getUltraProductName() : getPremiumProductName();
+		const otherTierPrice = billingCycle === 'yearly' ? otherTierYearlyPrice : otherTierMonthlyPrice;
+		const canChangeTier =
+			shouldUseChangePlanQuickAction &&
+			!hasPendingSubscriptionChange &&
+			!hasPendingListPriceSwitch &&
+			otherTierPrice != null &&
+			currentSubscriptionCurrency != null &&
+			currentSubscriptionCurrency === priceCurrency;
+		const handleConfirmTierChange = useCallback(() => {
+			if (billingCycle !== 'monthly' && billingCycle !== 'yearly') return;
+			const upgrading = otherTier === 'ultra';
+			ModalCommands.push(
+				modal(() => (
+					<ConfirmModal
+						title={i18n._(upgrading ? UPGRADE_TIER_TITLE_DESCRIPTOR : DOWNGRADE_TIER_TITLE_DESCRIPTOR, {
+							planName: otherTierName,
+						})}
+						description={i18n._(upgrading ? UPGRADE_TIER_BODY_DESCRIPTOR : DOWNGRADE_TIER_BODY_DESCRIPTOR, {
+							price: otherTierPrice,
+						})}
+						primaryText={i18n._(upgrading ? UPGRADE_TIER_DESCRIPTOR : DOWNGRADE_TIER_DESCRIPTOR, {
+							planName: otherTierName,
+						})}
+						primaryVariant="primary"
+						secondaryText={i18n._(NOT_NOW_DESCRIPTOR)}
+						onPrimary={async () => {
+							await handleChangeSubscriptionTier(otherTier, billingCycle);
+						}}
+						data-flx="app.plutonium.subscription-card.handle-confirm-tier-change.confirm-modal"
+					/>
+				)),
+			);
+		}, [billingCycle, handleChangeSubscriptionTier, i18n, otherTier, otherTierName, otherTierPrice]);
+
 		return (
 			<SettingsSection
 				id="subscription"
 				title={
 					isVisionary
 						? i18n._(VISIONARY_DESCRIPTOR)
-						: i18n._(PREMIUM_SUBSCRIPTION_DESCRIPTOR, {premiumProductName: getPremiumProductName()})
+						: i18n._(PREMIUM_SUBSCRIPTION_DESCRIPTOR, {
+								premiumProductName: tier === 'ultra' ? getUltraProductName() : getPremiumProductName(),
+							})
 				}
 				description={
 					<SubscriptionDescription
@@ -475,6 +553,20 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = observer(
 						);
 					})()}
 				<div className={styles.actions} data-flx="app.plutonium.subscription-card.actions">
+					{canChangeTier && (
+						<Button
+							variant={otherTier === 'ultra' ? 'primary' : 'secondary'}
+							onClick={handleConfirmTierChange}
+							submitting={loadingChangeTier}
+							small
+							disabled={purchaseDisabled && otherTier === 'ultra'}
+							data-flx="app.plutonium.subscription-card.action-button.change-tier"
+						>
+							{i18n._(otherTier === 'ultra' ? UPGRADE_TIER_DESCRIPTOR : DOWNGRADE_TIER_DESCRIPTOR, {
+								planName: otherTierName,
+							})}
+						</Button>
+					)}
 					<SubscriptionActions
 						storeSubscription={storeSubscription}
 						isInGracePeriod={isInGracePeriod}

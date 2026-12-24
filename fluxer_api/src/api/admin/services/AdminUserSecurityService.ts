@@ -377,7 +377,8 @@ export class AdminUserSecurityService {
 			{userRepository, guildRepository, userCacheService, gatewayService},
 			{
 				...createPremiumClearPatch(),
-				premium_flags: clearPerksSanitizedFlag(user.premiumFlags) & ~PremiumFlags.ENABLED_OVERRIDE,
+				premium_flags:
+					clearPerksSanitizedFlag(user.premiumFlags) & ~(PremiumFlags.ENABLED_OVERRIDE | PremiumFlags.ULTRA),
 			},
 		);
 		await auditService.createAuditLog({

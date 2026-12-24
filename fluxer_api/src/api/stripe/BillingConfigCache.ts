@@ -11,6 +11,8 @@ export type {StoredBillingConfig} from '@fluxer/schema/src/domains/admin/Instanc
 export interface BillingPriceSet {
 	monthly: string | null;
 	yearly: string | null;
+	ultra_monthly: string | null;
+	ultra_yearly: string | null;
 	gift_1_month: string | null;
 	gift_6_month: string | null;
 	gift_1_year: string | null;
@@ -45,12 +47,15 @@ export interface EffectiveBillingConfig {
 export const BILLING_PRICE_SLOTS: ReadonlyArray<keyof BillingPriceSet> = [
 	'monthly',
 	'yearly',
+	'ultra_monthly',
+	'ultra_yearly',
 	'gift_1_month',
 	'gift_6_month',
 	'gift_1_year',
 ];
 
-const PRICE_KEY_PATTERN = /^(monthly|yearly|gift_1_month|gift_6_month|gift_1_year)_([A-Za-z]{3})$/;
+const PRICE_KEY_PATTERN =
+	/^(monthly|yearly|ultra_monthly|ultra_yearly|gift_1_month|gift_6_month|gift_1_year)_([A-Za-z]{3})$/;
 const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 
@@ -116,7 +121,15 @@ function localizedText(
 }
 
 function emptyPriceSet(): BillingPriceSet {
-	return {monthly: null, yearly: null, gift_1_month: null, gift_6_month: null, gift_1_year: null};
+	return {
+		monthly: null,
+		yearly: null,
+		ultra_monthly: null,
+		ultra_yearly: null,
+		gift_1_month: null,
+		gift_6_month: null,
+		gift_1_year: null,
+	};
 }
 
 function buildEnvPrices(): Record<string, BillingPriceSet> {
@@ -151,6 +164,8 @@ function buildStoredPrices(stored: NonNullable<StoredBillingConfig['prices']>): 
 		prices[currency] = {
 			monthly: normalizeId(set.monthly),
 			yearly: normalizeId(set.yearly),
+			ultra_monthly: normalizeId(set.ultra_monthly),
+			ultra_yearly: normalizeId(set.ultra_yearly),
 			gift_1_month: normalizeId(set.gift_1_month),
 			gift_6_month: normalizeId(set.gift_6_month),
 			gift_1_year: normalizeId(set.gift_1_year),

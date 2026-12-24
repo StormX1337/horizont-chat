@@ -2658,6 +2658,16 @@ msgstr "{permission} u çaktivizua për {role}"
 msgid "{permission} turned on for {role}"
 msgstr "{permission} u aktivizua për {role}"
 
+#. Title of the monthly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, monthly"
+msgstr ""
+
+#. Title of the yearly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, yearly"
+msgstr ""
+
 #. Settings search entry description. One-line summary of what the setting controls. Preserve {premiumProductName}; it is inserted by code.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "{premiumProductName} button in the direct messages list"
@@ -12619,6 +12629,11 @@ msgstr "Roli i këtij anëtari nuk u ndryshua dot."
 msgid "Couldn't change your billing cycle"
 msgstr "Cikli i faturimit nuk u ndryshua dot"
 
+#. Title of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Couldn't change your plan"
+msgstr ""
+
 #. Title of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Couldn't change your price"
@@ -17966,6 +17981,11 @@ msgstr "Gjithçka"
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 msgid "Everything here is optional."
 msgstr "Gjithçka këtu është opsionale."
+
+#. Note under the price of the higher Ultra tier on the premium page. {premiumProductName} is the lower plan, {fileSize} a localized file size and {messageLength} a localized number.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Everything in {premiumProductName}, plus files up to {fileSize} and messages up to {messageLength} characters."
+msgstr ""
 
 #. Text of the one-time hint shown after someone adds their first favorite.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -28400,6 +28420,11 @@ msgstr "Shënim nga ekipi ynë: {statement}"
 msgid "Nothing"
 msgstr "Asgjë"
 
+#. Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}."
+msgstr ""
+
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "Nothing matches"
 msgstr "Asgjë nuk përputhet"
@@ -38827,6 +38852,11 @@ msgstr "Diçka shkoi keq gjatë anulimit të abonimit. Provo përsëri pas pak."
 msgid "Something went wrong while changing your billing cycle. Please try again in a moment."
 msgstr "Diçka shkoi keq gjatë ndryshimit të ciklit të faturimit. Provo përsëri pas pak."
 
+#. Body of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Something went wrong while changing your plan. Please try again in a moment."
+msgstr ""
+
 #. Body of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Something went wrong while changing your price. Please try again in a moment."
@@ -40344,6 +40374,21 @@ msgstr "Kalo te {accountName}"
 msgid "Switch to {listPriceNewLabel}"
 msgstr "Kalo te {listPriceNewLabel}"
 
+#. Billing button that moves an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}"
+msgstr ""
+
+#. Premium subscription card line shown when a move to another tier is scheduled. {planName} is a plan name and {pendingChangeDate} is a date already formatted and localized by code.
+#: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
+msgid "Switch to {planName} scheduled for <0>{pendingChangeDate}</0>."
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}?"
+msgstr ""
+
 #. Button that switches to the account just made on the website. username is its name.
 #: src/features/auth/components/pages/StartPage.tsx
 msgid "Switch to {username}"
@@ -41622,6 +41667,11 @@ msgstr "Përditësimi nuk u shkarkua ose nuk u instalua. Provo përsëri ose shk
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "The update is still downloading. Try again in a few minutes."
 msgstr "Përditësimi ende po shkarkohet. Provo përsëri pas disa minutash."
+
+#. Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal."
+msgstr ""
 
 #. Body of the sticker upload size error modal when the upload service rejects the image as too large.
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
@@ -45523,6 +45573,16 @@ msgstr "Po përditësohet…"
 #: src/features/user/components/settings_utils/search_index/SubscriptionsIndex.ts
 msgid "Upgrade"
 msgstr "Përmirëso"
+
+#. Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}"
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}?"
+msgstr ""
 
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upgrade to store up to 15 custom backgrounds and unlock HD video quality, higher frame rates, and more."
@@ -49717,6 +49777,11 @@ msgstr "Nuk po e shikon më paraprakisht {community}."
 msgid "You're not in {labsName}. Joining opens #operators, where you can talk about self-hosting, bots and the API."
 msgstr "Nuk je në {labsName}. Bashkimi të hap #operators, ku mund të flasësh për vetëstrehimin, botët dhe API-n."
 
+#. Toast success shown after a premium subscription moved up to the higher Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "You're on {planName} now."
+msgstr ""
+
 #. Plutonium subscription card tooltip shown when the user is on a grandfathered price that is no longer offered.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "You're on a legacy rate no longer available to new subscribers."
@@ -50572,6 +50637,11 @@ msgstr "Abonimi yt kalon te çmimi i ri më {effectiveDate}."
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Your subscription still ends on <0>{cancelDate}</0>. The current price is now {listPriceNewLabel}. If you reactivate, you can switch to it from here."
 msgstr "Abonimi yt përfundon gjithsesi më <0>{cancelDate}</0>. Çmimi aktual tani është {listPriceNewLabel}. Nëse e riaktivizon, mund të kalosh te ky çmim nga këtu."
+
+#. Toast success shown after a premium subscription is scheduled to move down from the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Your subscription will switch to {planName} at the next renewal."
+msgstr ""
 
 #. Toast success shown after a Plutonium subscription is scheduled to switch to monthly billing.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts

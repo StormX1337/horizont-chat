@@ -196,6 +196,10 @@ pub const PREMIUM_FLAGS: &[I32Flag] = &[
         name: "PERKS_DISABLED",
         value: 1 << 8,
     },
+    I32Flag {
+        name: "ULTRA",
+        value: 1 << 15,
+    },
 ];
 
 const DELETION_REASONS: &[(i32, &str)] = &[

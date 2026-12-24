@@ -76,20 +76,25 @@ function formatSinceDate(date: Date, view: ProfileBadgeView): string {
 	return getDateFormatter(view.locale, {dateStyle: 'long', timeZone: view.timeZone}).format(date);
 }
 
+function visiblePremiumName(view: ProfileBadgeView): string {
+	const name = premiumName(view.environment);
+	return view.premium.ultra ? `${name} Ultra` : name;
+}
+
 function premiumLabel(view: ProfileBadgeView): string {
 	if (view.premium.premiumType === UserPremiumTypes.LIFETIME) {
 		return getContentMessage('profile_badge.premium_lifetime', view.locale, {
-			premium_name: premiumName(view.environment),
+			premium_name: visiblePremiumName(view),
 		});
 	}
 	const since = view.premium.premiumSince;
 	if (since) {
 		return getContentMessage('profile_badge.premium_since', view.locale, {
-			premium_name: premiumName(view.environment),
+			premium_name: visiblePremiumName(view),
 			since_date: formatSinceDate(since, view),
 		});
 	}
-	return getContentMessage('profile_badge.premium', view.locale, {premium_name: premiumName(view.environment)});
+	return getContentMessage('profile_badge.premium', view.locale, {premium_name: visiblePremiumName(view)});
 }
 
 function flagBadge(flag: bigint, label: (view: ProfileBadgeView) => string): ProfileBadgeDefinition['qualify'] {

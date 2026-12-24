@@ -491,6 +491,10 @@
 	display: grid;
 }
 
+.plansUltra {
+	border-block-start: 1px solid var(--pl-edge);
+}
+
 .plan {
 	display: flex;
 	min-width: 0;

@@ -73,6 +73,10 @@ class LimitContextClass {
 		return LimitContextClass.tierContext(['premium']);
 	}
 
+	ultra(): LimitMatchContext {
+		return LimitContextClass.tierContext(['premium', 'ultra']);
+	}
+
 	stock(): LimitMatchContext {
 		return this.premium();
 	}

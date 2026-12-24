@@ -67,6 +67,8 @@ function expectedEnvCatalog(): Record<string, Record<string, string | null>> {
 		catalog[currency] = {
 			monthly: `price_monthly_${suffix}`,
 			yearly: `price_yearly_${suffix}`,
+			ultra_monthly: null,
+			ultra_yearly: null,
 			gift_1_month: `price_gift_month_${suffix}`,
 			gift_6_month: null,
 			gift_1_year: `price_gift_year_${suffix}`,
@@ -89,6 +91,8 @@ function operatorConfig(overrides: Partial<StoredBillingConfig> = {}): StoredBil
 			GBP: {
 				monthly: 'price_gbp_monthly',
 				yearly: 'price_gbp_yearly',
+				ultra_monthly: null,
+				ultra_yearly: null,
 				gift_1_month: 'price_gbp_gift_month',
 				gift_6_month: null,
 				gift_1_year: 'price_gbp_gift_year',
@@ -96,6 +100,8 @@ function operatorConfig(overrides: Partial<StoredBillingConfig> = {}): StoredBil
 			CHF: {
 				monthly: 'price_chf_monthly',
 				yearly: 'price_chf_yearly',
+				ultra_monthly: null,
+				ultra_yearly: null,
 				gift_1_month: null,
 				gift_6_month: null,
 				gift_1_year: null,
@@ -237,6 +243,8 @@ describe('BillingConfigCache', () => {
 						GBP: {
 							monthly: 'price_gbp_monthly',
 							yearly: null,
+							ultra_monthly: null,
+							ultra_yearly: null,
 							gift_1_month: null,
 							gift_6_month: null,
 							gift_1_year: null,

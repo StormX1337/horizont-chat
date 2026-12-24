@@ -230,6 +230,23 @@ export async function changeSubscriptionBillingCycle(billingCycle: 'monthly' | '
 	}
 }
 
+export async function changeSubscriptionTier(
+	tier: 'plus' | 'ultra',
+	billingCycle: 'monthly' | 'yearly',
+): Promise<void> {
+	try {
+		await post(Endpoints.PREMIUM_CHANGE_SUBSCRIPTION, {
+			billing_cycle: billingCycle,
+			tier,
+			effective_at: tier === 'ultra' ? 'now' : 'period_end',
+		});
+		logger.debug('Subscription tier change requested', {tier, billingCycle});
+	} catch (error) {
+		logger.error('Failed to change subscription tier', error);
+		throw error;
+	}
+}
+
 export async function switchSubscriptionToListPrice(): Promise<SwitchToListPriceResponse> {
 	try {
 		const response = await http.post<SwitchToListPriceResponse>(Endpoints.PREMIUM_SWITCH_TO_LIST_PRICE);

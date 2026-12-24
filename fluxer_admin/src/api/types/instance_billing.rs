@@ -12,9 +12,11 @@ pub const BILLING_MAX_CHECKOUT_NOTICES: usize = 300;
 pub const BILLING_MAX_CHECKOUT_NOTICE_CHARS: usize = 1000;
 pub const BILLING_MAX_PAYMENT_METHODS_PER_CURRENCY: usize = 16;
 pub const BILLING_MAX_SELLER_LINE_CHARS: usize = 300;
-pub const BILLING_PRICE_SLOTS: [&str; 5] = [
+pub const BILLING_PRICE_SLOTS: [&str; 7] = [
     "monthly",
     "yearly",
+    "ultra_monthly",
+    "ultra_yearly",
     "gift_1_month",
     "gift_6_month",
     "gift_1_year",
@@ -29,6 +31,10 @@ pub const TRI_STATE_OFF: &str = "off";
 pub struct BillingPriceSet {
     pub monthly: Option<String>,
     pub yearly: Option<String>,
+    #[serde(default)]
+    pub ultra_monthly: Option<String>,
+    #[serde(default)]
+    pub ultra_yearly: Option<String>,
     pub gift_1_month: Option<String>,
     #[serde(default)]
     pub gift_6_month: Option<String>,
@@ -43,6 +49,8 @@ impl BillingPriceSet {
     pub fn is_empty(&self) -> bool {
         self.monthly.is_none()
             && self.yearly.is_none()
+            && self.ultra_monthly.is_none()
+            && self.ultra_yearly.is_none()
             && self.gift_1_month.is_none()
             && self.gift_6_month.is_none()
             && self.gift_1_year.is_none()

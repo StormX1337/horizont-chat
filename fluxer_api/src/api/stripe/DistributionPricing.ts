@@ -248,12 +248,21 @@ export function decodeDistributionPurchaseRef(token: string | null | undefined):
 	}
 }
 
-type QuoteSlot = 'monthly' | 'yearly' | 'gift_1_month' | 'gift_6_month' | 'gift_1_year';
+type QuoteSlot =
+	| 'monthly'
+	| 'yearly'
+	| 'ultra_monthly'
+	| 'ultra_yearly'
+	| 'gift_1_month'
+	| 'gift_6_month'
+	| 'gift_1_year';
 
 const QUOTE_SLOTS: ReadonlyArray<{slot: QuoteSlot; amount: `${QuoteSlot}_amount_minor`; product: DistributionProduct}> =
 	[
 		{slot: 'monthly', amount: 'monthly_amount_minor', product: 'plutonium_subscription'},
 		{slot: 'yearly', amount: 'yearly_amount_minor', product: 'plutonium_subscription'},
+		{slot: 'ultra_monthly', amount: 'ultra_monthly_amount_minor', product: 'plutonium_subscription'},
+		{slot: 'ultra_yearly', amount: 'ultra_yearly_amount_minor', product: 'plutonium_subscription'},
 		{slot: 'gift_1_month', amount: 'gift_1_month_amount_minor', product: 'plutonium_gift'},
 		{slot: 'gift_6_month', amount: 'gift_6_month_amount_minor', product: 'plutonium_gift'},
 		{slot: 'gift_1_year', amount: 'gift_1_year_amount_minor', product: 'plutonium_gift'},

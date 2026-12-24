@@ -5,7 +5,7 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {MS_PER_HOUR} from '@fluxer/date_utils/src/DateConstants';
 import {isObjectLike} from '@fluxer/record_utils/src/RecordGuards';
 
-export type PurchasePlan = 'monthly' | 'yearly' | 'gift_1_month' | 'gift_1_year';
+export type PurchasePlan = 'monthly' | 'yearly' | 'ultra_monthly' | 'ultra_yearly' | 'gift_1_month' | 'gift_1_year';
 
 const logger = new Logger('PurchaseIntent');
 const PURCHASE_INTENT_KEY = 'fluxer.purchase_intent';
@@ -39,6 +39,8 @@ function parsePurchaseIntent(raw: string | null, now: number): PurchasePlan | nu
 		switch (value.plan) {
 			case 'monthly':
 			case 'yearly':
+			case 'ultra_monthly':
+			case 'ultra_yearly':
 			case 'gift_1_month':
 			case 'gift_1_year':
 				return value.plan;

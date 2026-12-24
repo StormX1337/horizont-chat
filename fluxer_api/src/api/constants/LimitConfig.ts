@@ -5,12 +5,13 @@ import {GuildFeatures} from '@fluxer/constants/src/GuildConstants';
 import type {LimitKey} from '@fluxer/constants/src/LimitConfigMetadata';
 import {LIMIT_KEY_METADATA, LIMIT_KEYS} from '@fluxer/constants/src/LimitConfigMetadata';
 import {MAX_GUILD_MEMBERS_VERY_LARGE_GUILD} from '@fluxer/constants/src/LimitConstants';
-import {DEFAULT_RESTRICTED_LIMITS, DEFAULT_STOCK_LIMITS} from '@fluxer/limits/src/LimitDefaults';
+import {DEFAULT_RESTRICTED_LIMITS, DEFAULT_STOCK_LIMITS, DEFAULT_ULTRA_LIMITS} from '@fluxer/limits/src/LimitDefaults';
 import type {LimitConfigSnapshot, LimitRule} from '@fluxer/limits/src/LimitTypes';
 
 const LIMIT_RULE_IDS = {
 	DEFAULT: 'default',
 	HOSTED_UPGRADE: 'premium',
+	ULTRA: 'ultra',
 	VERY_LARGE_GUILD: 'very_large_guild',
 } as const;
 
@@ -42,7 +43,7 @@ export function sanitizeLimitConfigForInstance(
 	if (!selfHosted || premiumMode === 'mirror') {
 		return normalized;
 	}
-	const isPremiumTrait = (trait: string) => trait.toLowerCase() === 'premium';
+	const isPremiumTrait = (trait: string) => ['premium', 'ultra'].includes(trait.toLowerCase());
 	const traitDefinitions = normalized.traitDefinitions.filter((t) => !isPremiumTrait(t));
 	const rules = normalized.rules.filter((rule) => !(rule.filters?.traits ?? []).some(isPremiumTrait));
 	return {
@@ -56,9 +57,18 @@ export function createDefaultLimitConfig(options?: LimitBuildOptions): LimitConf
 	const premiumMode = options?.premiumMode ?? 'everyone';
 	const useTiers = !selfHosted || premiumMode === 'mirror';
 	const hostedDefault: LimitConfigSnapshot = {
-		traitDefinitions: useTiers ? ['premium'] : [],
+		traitDefinitions: useTiers ? ['premium', ...(selfHosted ? ['ultra'] : [])] : [],
 		rules: useTiers
 			? [
+					...(selfHosted
+						? [
+								{
+									id: LIMIT_RULE_IDS.ULTRA,
+									filters: {traits: ['premium', 'ultra']},
+									limits: {...DEFAULT_ULTRA_LIMITS},
+								},
+							]
+						: []),
 					{
 						id: LIMIT_RULE_IDS.HOSTED_UPGRADE,
 						filters: {traits: ['premium']},

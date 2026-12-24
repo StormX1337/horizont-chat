@@ -2664,6 +2664,16 @@ msgstr "{role}의 {permission} 끔"
 msgid "{permission} turned on for {role}"
 msgstr "{role}의 {permission} 켬"
 
+#. Title of the monthly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, monthly"
+msgstr ""
+
+#. Title of the yearly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, yearly"
+msgstr ""
+
 #. Settings search entry description. One-line summary of what the setting controls. Preserve {premiumProductName}; it is inserted by code.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "{premiumProductName} button in the direct messages list"
@@ -12625,6 +12635,11 @@ msgstr "이 멤버의 역할을 변경하지 못했어요."
 msgid "Couldn't change your billing cycle"
 msgstr "결제 주기를 변경할 수 없습니다"
 
+#. Title of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Couldn't change your plan"
+msgstr ""
+
 #. Title of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Couldn't change your price"
@@ -17972,6 +17987,11 @@ msgstr "모든 항목"
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 msgid "Everything here is optional."
 msgstr "여기 있는 항목은 모두 선택 사항입니다."
+
+#. Note under the price of the higher Ultra tier on the premium page. {premiumProductName} is the lower plan, {fileSize} a localized file size and {messageLength} a localized number.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Everything in {premiumProductName}, plus files up to {fileSize} and messages up to {messageLength} characters."
+msgstr ""
 
 #. Text of the one-time hint shown after someone adds their first favorite.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -28406,6 +28426,11 @@ msgstr "팀에서 남긴 메모: {statement}"
 msgid "Nothing"
 msgstr "없음"
 
+#. Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}."
+msgstr ""
+
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "Nothing matches"
 msgstr "일치하는 항목 없음"
@@ -38833,6 +38858,11 @@ msgstr "구독을 취소하는 중에 문제가 발생했습니다. 잠시 후 �
 msgid "Something went wrong while changing your billing cycle. Please try again in a moment."
 msgstr "결제 주기를 변경하는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요."
 
+#. Body of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Something went wrong while changing your plan. Please try again in a moment."
+msgstr ""
+
 #. Body of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Something went wrong while changing your price. Please try again in a moment."
@@ -40350,6 +40380,21 @@ msgstr "{accountName}(으)로 전환"
 msgid "Switch to {listPriceNewLabel}"
 msgstr "{listPriceNewLabel}(으)로 전환"
 
+#. Billing button that moves an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}"
+msgstr ""
+
+#. Premium subscription card line shown when a move to another tier is scheduled. {planName} is a plan name and {pendingChangeDate} is a date already formatted and localized by code.
+#: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
+msgid "Switch to {planName} scheduled for <0>{pendingChangeDate}</0>."
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}?"
+msgstr ""
+
 #. Button that switches to the account just made on the website. username is its name.
 #: src/features/auth/components/pages/StartPage.tsx
 msgid "Switch to {username}"
@@ -41628,6 +41673,11 @@ msgstr "업데이트를 다운로드하거나 설치하지 못했습니다. 다�
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "The update is still downloading. Try again in a few minutes."
 msgstr "업데이트를 계속 다운로드 중입니다. 몇 분 후에 다시 시도해 주세요."
+
+#. Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal."
+msgstr ""
 
 #. Body of the sticker upload size error modal when the upload service rejects the image as too large.
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
@@ -45529,6 +45579,16 @@ msgstr "업데이트 중…"
 #: src/features/user/components/settings_utils/search_index/SubscriptionsIndex.ts
 msgid "Upgrade"
 msgstr "업그레이드"
+
+#. Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}"
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}?"
+msgstr ""
 
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upgrade to store up to 15 custom backgrounds and unlock HD video quality, higher frame rates, and more."
@@ -49723,6 +49783,11 @@ msgstr "{community} 미리보기가 종료되었습니다."
 msgid "You're not in {labsName}. Joining opens #operators, where you can talk about self-hosting, bots and the API."
 msgstr "{labsName}에 참여하고 있지 않습니다. 참여하면 #operators가 열리며, 자체 호스팅, 봇, API에 대해 이야기할 수 있습니다."
 
+#. Toast success shown after a premium subscription moved up to the higher Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "You're on {planName} now."
+msgstr ""
+
 #. Plutonium subscription card tooltip shown when the user is on a grandfathered price that is no longer offered.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "You're on a legacy rate no longer available to new subscribers."
@@ -50578,6 +50643,11 @@ msgstr "구독이 {effectiveDate}에 새로운 가격으로 변경됩니다."
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Your subscription still ends on <0>{cancelDate}</0>. The current price is now {listPriceNewLabel}. If you reactivate, you can switch to it from here."
 msgstr "구독은 <0>{cancelDate}</0>에 종료됩니다. 현재 가격은 {listPriceNewLabel}입니다. 다시 활성화하면 여기서 전환할 수 있습니다."
+
+#. Toast success shown after a premium subscription is scheduled to move down from the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Your subscription will switch to {planName} at the next renewal."
+msgstr ""
 
 #. Toast success shown after a Plutonium subscription is scheduled to switch to monthly billing.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts

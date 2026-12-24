@@ -176,7 +176,7 @@ const USE_CARD_BUTTON_DESCRIPTOR = msg({
 });
 const logger = new Logger('useCheckoutActions');
 
-type Plan = 'monthly' | 'yearly' | 'gift_1_month' | 'gift_6_month' | 'gift_1_year';
+type Plan = 'monthly' | 'yearly' | 'ultra_monthly' | 'ultra_yearly' | 'gift_1_month' | 'gift_6_month' | 'gift_1_year';
 
 function getPremiumPurchaseBlockedStoreProvider(body: unknown): 'app_store' | 'google_play' | null {
 	if (!body || typeof body !== 'object' || !('provider' in body)) {
@@ -419,6 +419,8 @@ export const useCheckoutActions = (
 			const planConfig: Record<Plan, {id: string | null; gift?: boolean}> = {
 				monthly: {id: priceIds.monthly ?? null},
 				yearly: {id: priceIds.yearly ?? null},
+				ultra_monthly: {id: priceIds.ultra_monthly ?? null},
+				ultra_yearly: {id: priceIds.ultra_yearly ?? null},
 				gift_1_month: {id: priceIds.gift_1_month ?? null, gift: true},
 				gift_6_month: {id: priceIds.gift_6_month ?? null, gift: true},
 				gift_1_year: {id: priceIds.gift_1_year ?? null, gift: true},

@@ -2664,6 +2664,16 @@ msgstr "{role} 的 {permission} 已关闭"
 msgid "{permission} turned on for {role}"
 msgstr "{role} 的 {permission} 已开启"
 
+#. Title of the monthly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, monthly"
+msgstr ""
+
+#. Title of the yearly plan of the higher Ultra tier on the premium page. {planName} is the plan name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{planName}, yearly"
+msgstr ""
+
 #. Settings search entry description. One-line summary of what the setting controls. Preserve {premiumProductName}; it is inserted by code.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "{premiumProductName} button in the direct messages list"
@@ -12625,6 +12635,11 @@ msgstr "无法更改此成员的身份组。"
 msgid "Couldn't change your billing cycle"
 msgstr "无法更改你的账单周期"
 
+#. Title of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Couldn't change your plan"
+msgstr ""
+
 #. Title of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Couldn't change your price"
@@ -17972,6 +17987,11 @@ msgstr "所有内容"
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 msgid "Everything here is optional."
 msgstr "这里的所有内容都是可选的。"
+
+#. Note under the price of the higher Ultra tier on the premium page. {premiumProductName} is the lower plan, {fileSize} a localized file size and {messageLength} a localized number.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Everything in {premiumProductName}, plus files up to {fileSize} and messages up to {messageLength} characters."
+msgstr ""
 
 #. Text of the one-time hint shown after someone adds their first favorite.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -28406,6 +28426,11 @@ msgstr "团队留言：{statement}"
 msgid "Nothing"
 msgstr "无"
 
+#. Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}."
+msgstr ""
+
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "Nothing matches"
 msgstr "没有匹配项"
@@ -38833,6 +38858,11 @@ msgstr "取消订阅时出错了。请稍后重试。"
 msgid "Something went wrong while changing your billing cycle. Please try again in a moment."
 msgstr "更改账单周期时出错了。请稍后重试。"
 
+#. Body of the generic fallback error modal shown when moving between premium tiers fails.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Something went wrong while changing your plan. Please try again in a moment."
+msgstr ""
+
 #. Body of the generic fallback error modal shown when moving a Plutonium subscription down to the current price fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Something went wrong while changing your price. Please try again in a moment."
@@ -40350,6 +40380,21 @@ msgstr "切换到 {accountName}"
 msgid "Switch to {listPriceNewLabel}"
 msgstr "切换到 {listPriceNewLabel}"
 
+#. Billing button that moves an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}"
+msgstr ""
+
+#. Premium subscription card line shown when a move to another tier is scheduled. {planName} is a plan name and {pendingChangeDate} is a date already formatted and localized by code.
+#: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
+msgid "Switch to {planName} scheduled for <0>{pendingChangeDate}</0>."
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Switch to {planName}?"
+msgstr ""
+
 #. Button that switches to the account just made on the website. username is its name.
 #: src/features/auth/components/pages/StartPage.tsx
 msgid "Switch to {username}"
@@ -41628,6 +41673,11 @@ msgstr "更新未能下载或安装。请重试或自行下载。"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "The update is still downloading. Try again in a few minutes."
 msgstr "更新仍在下载中。请稍后再试。"
+
+#. Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal."
+msgstr ""
 
 #. Body of the sticker upload size error modal when the upload service rejects the image as too large.
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
@@ -45529,6 +45579,16 @@ msgstr "正在更新…"
 #: src/features/user/components/settings_utils/search_index/SubscriptionsIndex.ts
 msgid "Upgrade"
 msgstr "升级"
+
+#. Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}"
+msgstr ""
+
+#. Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+msgid "Upgrade to {planName}?"
+msgstr ""
 
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upgrade to store up to 15 custom backgrounds and unlock HD video quality, higher frame rates, and more."
@@ -49723,6 +49783,11 @@ msgstr "你已不再预览 {community}。"
 msgid "You're not in {labsName}. Joining opens #operators, where you can talk about self-hosting, bots and the API."
 msgstr "你还不在 {labsName} 中。加入后即可访问 #operators，在这里你可以讨论自托管、机器人和 API。"
 
+#. Toast success shown after a premium subscription moved up to the higher Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "You're on {planName} now."
+msgstr ""
+
 #. Plutonium subscription card tooltip shown when the user is on a grandfathered price that is no longer offered.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "You're on a legacy rate no longer available to new subscribers."
@@ -50578,6 +50643,11 @@ msgstr "你的订阅将于 {effectiveDate} 起使用新价格。"
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Your subscription still ends on <0>{cancelDate}</0>. The current price is now {listPriceNewLabel}. If you reactivate, you can switch to it from here."
 msgstr "你的订阅仍将于 <0>{cancelDate}</0> 结束。当前价格为 {listPriceNewLabel}。如果你重新激活，可以在此处切换到该价格。"
+
+#. Toast success shown after a premium subscription is scheduled to move down from the Ultra tier. {planName} is the plan name.
+#: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+msgid "Your subscription will switch to {planName} at the next renewal."
+msgstr ""
 
 #. Toast success shown after a Plutonium subscription is scheduled to switch to monthly billing.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts

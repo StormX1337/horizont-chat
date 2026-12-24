@@ -52,7 +52,7 @@ rexctl config set FLUXER_STRIPE_WEBHOOK_SECRET whsec_...
 rexctl config set FLUXER_STRIPE_PRICES '{"monthly_usd":"price_...","yearly_usd":"price_...","gift_1_month_usd":"price_...","gift_1_year_usd":"price_..."}'
 ```
 
-Each price key is a plan and a currency. The plans are `monthly`, `yearly`, `gift_1_month`, `gift_6_month` and `gift_1_year`. You can also enter everything in "Premium & billing" under "Instance Config". A value saved there is used first.
+Each price key is a plan and a currency. The plans are `monthly`, `yearly`, `ultra_monthly`, `ultra_yearly`, `gift_1_month`, `gift_6_month` and `gift_1_year`. You can also enter everything in "Premium & billing" under "Instance Config". A value saved there is used first.
 
 These settings are optional:
 
@@ -73,6 +73,10 @@ These settings are optional:
 ## 6. Turn it on
 
 Set `FLUXER_STRIPE_ENABLED` to `true`. The apps offer the tier once at least one currency has a monthly and a yearly price.
+
+## Ultra tier
+
+This build can sell a second, higher tier. Add a monthly and a yearly Ultra price in the same currency as the normal prices, as `ultra_monthly` and `ultra_yearly`. The app shows Ultra once both exist. Its limits are the `ultra` rule under "Limit Config". Moving up is charged at once for the rest of the period, moving down happens at the next renewal. Gifts always give the normal tier.
 
 ## 7. Test it
 
