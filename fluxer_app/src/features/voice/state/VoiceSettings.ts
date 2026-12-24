@@ -462,7 +462,7 @@ class VoiceSettings {
 	showNonVideoParticipants = true;
 
 	showVoiceConnectionAvatarStack = true;
-	showVoiceConnectionIdPrefV2 = true;
+	showVoiceConnectionIdPrefV3 = false;
 	showConnectionVolumeControls = false;
 	pauseOwnScreenSharePreviewOnUnfocusPrefV2 = true;
 	disablePictureInPicturePopoutScreenShare = false;
@@ -639,7 +639,7 @@ class VoiceSettings {
 				'showMyOwnScreenShare',
 
 				'showVoiceConnectionAvatarStack',
-				'showVoiceConnectionIdPrefV2',
+				'showVoiceConnectionIdPrefV3',
 				'showConnectionVolumeControls',
 				'pauseOwnScreenSharePreviewOnUnfocusPrefV2',
 				'disablePictureInPicturePopoutScreenShare',
@@ -678,11 +678,11 @@ class VoiceSettings {
 	}
 
 	get showVoiceConnectionId(): boolean {
-		return this.showVoiceConnectionIdPrefV2;
+		return this.showVoiceConnectionIdPrefV3;
 	}
 
 	set showVoiceConnectionId(value: boolean) {
-		this.showVoiceConnectionIdPrefV2 = value;
+		this.showVoiceConnectionIdPrefV3 = value;
 	}
 
 	get pauseOwnScreenSharePreviewOnUnfocus(): boolean {
