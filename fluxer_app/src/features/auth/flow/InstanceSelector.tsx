@@ -2,6 +2,7 @@
 
 import Config from '@app/features/app/config/Config';
 import {EXAMPLE_DOMAIN} from '@app/features/app/config/I18nDisplayConstants';
+import {LOCKED_INSTANCE_HOST} from '@app/features/app/config/ProductConstants';
 import type {RuntimeConfigSnapshot} from '@app/features/app/state/InstanceSnapshotStore';
 import RuntimeConfig, {describeAPIEndpoint} from '@app/features/app/state/RuntimeConfig';
 import {resolveSnapshotInstanceDomain} from '@app/features/auth/AccountDisplayUtils';
@@ -437,7 +438,10 @@ export const InstanceSelector = observer(function InstanceSelector({
 		[clearCertificatePrompt, discoveryRequestOwner, onChange, updateDiscoveryStatus],
 	);
 	const handleSelectOfficial = useCallback(() => {
-		const origin = officialMarketingOrigin(Config.RELEASE_CHANNEL);
+		const origin =
+			LOCKED_INSTANCE_HOST === null
+				? officialMarketingOrigin(Config.RELEASE_CHANNEL)
+				: `https://${LOCKED_INSTANCE_HOST}`;
 		onChange(origin);
 		startDiscovery(origin, false);
 	}, [onChange, startDiscovery]);

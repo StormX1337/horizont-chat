@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {LOCKED_INSTANCE_HOST, PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 import {InstanceBrandMark} from '@app/features/auth/components/InstanceBrandMark';
 import styles from '@app/features/auth/flow/InstanceSelector.module.css';
 import {
@@ -20,6 +21,7 @@ import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {ArrowRightIcon} from '@app/features/ui/icons/DirectionalIcons';
 import {flxElementClassName} from '@app/lib/react';
 import FluxerLogoAsset from '@app/media/images/fluxer-logo-color.svg?react';
+import HorizontLogoAsset from '@app/media/images/horizont-logo.svg?react';
 import {OFFICIAL_INSTANCE_DISPLAY_HOST, OFFICIAL_INSTANCE_NAME} from '@fluxer/instance_bootstrap/src/OfficialInstance';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -70,6 +72,10 @@ interface InstancePickerRowsProps {
 	readonly onSelectOfficial: () => void;
 	readonly onSelectInstance: (instance: InstanceInfo) => void;
 }
+
+const PRIMARY_INSTANCE_NAME = LOCKED_INSTANCE_HOST === null ? OFFICIAL_INSTANCE_NAME : PRODUCT_NAME;
+const PRIMARY_INSTANCE_HOST = LOCKED_INSTANCE_HOST ?? OFFICIAL_INSTANCE_DISPLAY_HOST;
+const PrimaryLogoAsset = LOCKED_INSTANCE_HOST === null ? FluxerLogoAsset : HorizontLogoAsset;
 
 export function InstancePickerRows({
 	disabled,
@@ -215,7 +221,7 @@ export function InstancePickerRows({
 							className={styles.instanceOption}
 							onClick={onSelectOfficial}
 							disabled={disabled || isDiscovering}
-							aria-label={i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
+							aria-label={LOCKED_INSTANCE_HOST ?? i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
 							data-step-focus="true"
 							data-flx="auth.flow.instance-selector.instance-picker-rows.button.select-official"
 						>
@@ -223,9 +229,9 @@ export function InstancePickerRows({
 								className={styles.instanceLogo}
 								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-logo"
 							>
-								<FluxerLogoAsset
+								<PrimaryLogoAsset
 									role="img"
-									aria-label={OFFICIAL_INSTANCE_NAME}
+									aria-label={PRIMARY_INSTANCE_NAME}
 									data-flx="auth.flow.instance-selector.instance-picker-rows.img"
 								/>
 							</span>
@@ -241,7 +247,7 @@ export function InstancePickerRows({
 										className={styles.instanceName}
 										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name"
 									>
-										{OFFICIAL_INSTANCE_NAME}
+										{PRIMARY_INSTANCE_NAME}
 									</span>
 									<span
 										className={styles.instanceOfficialBadge}
@@ -259,7 +265,7 @@ export function InstancePickerRows({
 									className={styles.instanceDomain}
 									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-domain"
 								>
-									{OFFICIAL_INSTANCE_DISPLAY_HOST}
+									{PRIMARY_INSTANCE_HOST}
 								</span>
 							</span>
 							<ArrowRightIcon
@@ -271,60 +277,64 @@ export function InstancePickerRows({
 						</button>
 					</FocusRing>
 				</div>
-				{pinnedInstance != null && renderKnownInstance(pinnedInstance, false)}
-				{instances
-					.filter((instance) => !isOfficialInstanceInfo(instance))
-					.map((instance) => renderKnownInstance(instance, true))}
-				<div
-					className={styles.instanceRow}
-					role="listitem"
-					data-flx="auth.flow.instance-selector.instance-picker-rows.instance-row--2"
-				>
-					<FocusRing offset={-2} data-flx="auth.flow.instance-selector.instance-picker-rows.focus-ring--2">
-						<button
-							type="button"
-							className={styles.instanceOption}
-							onClick={onAddInstance}
-							disabled={disabled || isDiscovering}
-							aria-label={i18n._(ADD_INSTANCE_DESCRIPTOR)}
-							data-flx="auth.flow.instance-selector.instance-picker-rows.button.add-instance"
+				{LOCKED_INSTANCE_HOST === null ? (
+					<>
+						{pinnedInstance != null && renderKnownInstance(pinnedInstance, false)}
+						{instances
+							.filter((instance) => !isOfficialInstanceInfo(instance))
+							.map((instance) => renderKnownInstance(instance, true))}
+						<div
+							className={styles.instanceRow}
+							role="listitem"
+							data-flx="auth.flow.instance-selector.instance-picker-rows.instance-row--2"
 						>
-							<span
-								className={styles.instanceLogo}
-								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-logo--2"
-							>
-								<PlusIcon
-									size={remFromPx(20)}
-									weight="bold"
-									data-flx="auth.flow.instance-selector.instance-picker-rows.plus-icon"
-								/>
-							</span>
-							<span
-								className={styles.instanceMeta}
-								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-meta--2"
-							>
-								<span
-									className={styles.instanceName}
-									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name--2"
+							<FocusRing offset={-2} data-flx="auth.flow.instance-selector.instance-picker-rows.focus-ring--2">
+								<button
+									type="button"
+									className={styles.instanceOption}
+									onClick={onAddInstance}
+									disabled={disabled || isDiscovering}
+									aria-label={i18n._(ADD_INSTANCE_DESCRIPTOR)}
+									data-flx="auth.flow.instance-selector.instance-picker-rows.button.add-instance"
 								>
-									<Trans>Add another instance</Trans>
-								</span>
-								<span
-									className={styles.instanceDomain}
-									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-domain--2"
-								>
-									<Trans>Use a self-hosted instance URL</Trans>
-								</span>
-							</span>
-							<ArrowRightIcon
-								size={remFromPx(17)}
-								weight="bold"
-								className={styles.instanceArrow}
-								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-arrow--2"
-							/>
-						</button>
-					</FocusRing>
-				</div>
+									<span
+										className={styles.instanceLogo}
+										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-logo--2"
+									>
+										<PlusIcon
+											size={remFromPx(20)}
+											weight="bold"
+											data-flx="auth.flow.instance-selector.instance-picker-rows.plus-icon"
+										/>
+									</span>
+									<span
+										className={styles.instanceMeta}
+										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-meta--2"
+									>
+										<span
+											className={styles.instanceName}
+											data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name--2"
+										>
+											<Trans>Add another instance</Trans>
+										</span>
+										<span
+											className={styles.instanceDomain}
+											data-flx="auth.flow.instance-selector.instance-picker-rows.instance-domain--2"
+										>
+											<Trans>Use a self-hosted instance URL</Trans>
+										</span>
+									</span>
+									<ArrowRightIcon
+										size={remFromPx(17)}
+										weight="bold"
+										className={styles.instanceArrow}
+										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-arrow--2"
+									/>
+								</button>
+							</FocusRing>
+						</div>
+					</>
+				) : null}
 			</div>
 		</flx-auth-instance-picker-rows>
 	);

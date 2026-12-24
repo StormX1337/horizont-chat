@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {LOCKED_INSTANCE_HOST} from '@app/features/app/config/ProductConstants';
 import type {RuntimeConfigSnapshot} from '@app/features/app/state/InstanceSnapshotStore';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {usesUsernameSignIn} from '@app/features/app/utils/AccountIdentityFeatures';
@@ -90,10 +91,14 @@ function createAuthRuntimeTarget(purpose: AccountSwitcherAuthPurpose): AuthRunti
 	if (purposeSnapshot != null) {
 		return AuthRuntimeTarget.forFixedInstance(purposeSnapshot);
 	}
+	const activeSnapshot = RuntimeConfig.getSnapshotOrNull();
+	if (LOCKED_INSTANCE_HOST !== null && activeSnapshot !== null) {
+		return AuthRuntimeTarget.forFixedInstance(activeSnapshot);
+	}
 	if (shouldRenderInstanceStep()) {
 		return AuthRuntimeTarget.forInstanceSelection(null);
 	}
-	return AuthRuntimeTarget.forInstanceSelection(RuntimeConfig.getSnapshotOrNull());
+	return AuthRuntimeTarget.forInstanceSelection(activeSnapshot);
 }
 
 function requireSelectedRuntimeSnapshot(runtimeTarget: AuthRuntimeTarget): RuntimeConfigSnapshot {
