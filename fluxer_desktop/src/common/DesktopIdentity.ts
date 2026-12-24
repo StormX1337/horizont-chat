@@ -3,12 +3,12 @@
 import {BUILD_CHANNEL, type BuildChannel} from '@electron/common/BuildChannel';
 
 const DESKTOP_APP_NAMES: Record<BuildChannel, string> = {
-	stable: 'Fluxer',
+	stable: 'Horizont',
 	canary: 'Fluxer Canary',
 	development: 'Fluxer Development',
 };
 const MACOS_BUNDLE_IDS: Record<BuildChannel, string> = {
-	stable: 'app.fluxer',
+	stable: 'eu.horizontmc.chat',
 	canary: 'app.fluxer.canary',
 	development: 'app.fluxer.development',
 };
@@ -28,17 +28,17 @@ const LINUX_PORTAL_SESSION_TOKENS: Record<BuildChannel, string> = {
 	development: 'fluxer_development_global_shortcuts',
 };
 const WINDOWS_VELOPACK_IDS: Record<BuildChannel, string> = {
-	stable: 'fluxer_desktop',
+	stable: 'horizont_desktop',
 	canary: 'fluxer_desktop_canary',
 	development: 'fluxer_desktop_development',
 };
 const WINDOWS_APP_USER_MODEL_IDS: Record<BuildChannel, string> = {
-	stable: 'Fluxer.Fluxer',
+	stable: 'HorizontMC.Horizont',
 	canary: 'Fluxer.Fluxer.Canary',
 	development: 'Fluxer.Fluxer.Development',
 };
 const WINDOWS_TOAST_ACTIVATOR_CLSIDS: Record<BuildChannel, string> = {
-	stable: '{48EEF21B-F3AE-431E-8CF2-386FFB2143F2}',
+	stable: '{134B2463-01E7-4C67-B0AB-9AC4C7500034}',
 	canary: '{9CEDB5C0-3552-43B0-A279-2232E0CDF74C}',
 	development: '{B277AB5D-371C-4098-A76D-1DAE00AC0863}',
 };
@@ -55,9 +55,9 @@ export const OTHER_CHANNEL_LINUX_DESKTOP_FILES: ReadonlySet<string> = new Set(
 		.flatMap((channel) => [LINUX_DESKTOP_ENTRY_IDS[channel], LEGACY_LINUX_DESKTOP_ENTRY_IDS[channel]])
 		.map((id) => `${id}.desktop`),
 );
-export const WINDOWS_SHORTCUT_AUTHOR = 'Fluxer Platform AB';
+export const WINDOWS_SHORTCUT_AUTHOR = 'Horizont';
 export const WINDOWS_VELOPACK_ID = WINDOWS_VELOPACK_IDS[BUILD_CHANNEL];
-export const WINDOWS_LEGACY_SQUIRREL_ID = 'fluxer_app';
+export const WINDOWS_LEGACY_SQUIRREL_ID = 'horizont_app';
 export const WINDOWS_APP_USER_MODEL_ID = WINDOWS_APP_USER_MODEL_IDS[BUILD_CHANNEL];
 export const WINDOWS_LEGACY_APP_USER_MODEL_IDS = [`velopack.${WINDOWS_VELOPACK_ID}`];
 export const WINDOWS_TOAST_ACTIVATOR_CLSID = WINDOWS_TOAST_ACTIVATOR_CLSIDS[BUILD_CHANNEL];

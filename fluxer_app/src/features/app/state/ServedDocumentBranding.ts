@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
+import {PRODUCT_NAME, UPSTREAM_PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 
 export interface ServedDocumentBranding {
 	readonly productName: string;
@@ -25,7 +25,7 @@ function readServedDocumentBranding(): ServedDocumentBranding {
 	const themeColor = document.getElementById(SERVED_THEME_COLOR_STYLE_ID)?.getAttribute('data-color')?.trim();
 	const customCss = document.getElementById(SERVED_CUSTOM_CSS_STYLE_ID)?.textContent?.trim();
 	return {
-		productName: productName || PRODUCT_NAME,
+		productName: !productName || productName === UPSTREAM_PRODUCT_NAME ? PRODUCT_NAME : productName,
 		themeColor: themeColor || null,
 		customCss: customCss || null,
 	};

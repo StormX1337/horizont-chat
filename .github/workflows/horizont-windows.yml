@@ -1,0 +1,119 @@
+name: Horizont Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer"
+        type: string
+        default: "2026.1224.1"
+
+permissions:
+  contents: read
+
+concurrency: horizont-windows
+
+env:
+  BUILD_CHANNEL: stable
+  BUILD_VERSION: ${{ inputs.version }}
+  FLUXER_OFFLINE: "1"
+  FLUXER_DESKTOP_PRODUCTION: "true"
+
+jobs:
+  renderer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+      - run: npm install --global pnpm@11.27.0
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-unknown-unknown
+      - run: pnpm install --frozen-lockfile --filter 'fluxer_desktop...' --filter 'fluxer_app...'
+      - name: Build the bundled web app
+        working-directory: fluxer_desktop
+        env:
+          NODE_ENV: production
+        run: node scripts/build.mjs --shared-assets
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: renderer
+          path: fluxer_desktop/dist/renderer
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  windows:
+    needs: renderer
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      ARCH: x64
+      ELECTRON_ARCH: x64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: s
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+      - run: npm install --global pnpm@11.27.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.14"
+      - uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8
+        with:
+          arch: amd64
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup target add --toolchain 1.100.1 x86_64-pc-windows-msvc
+      - name: Install dependencies
+        working-directory: s
+        run: pnpm install --frozen-lockfile --filter 'fluxer_desktop...' --filter 'fluxer_app...'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: renderer
+          path: s/fluxer_desktop/dist/renderer
+      - name: Build the shell and native modules
+        working-directory: s/fluxer_desktop
+        env:
+          NODE_ENV: production
+        run: node scripts/build.mjs --use-shared-renderer
+      - name: Package without signing
+        working-directory: s/fluxer_desktop
+        env:
+          NODE_ENV: production
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm exec electron-builder --config electron-builder.config.cjs --win --x64
+      - name: Check that the packaged app starts
+        working-directory: s/fluxer_desktop
+        run: >-
+          node scripts/release-check.mjs --app dist-electron/win-unpacked --channel stable
+          --expect-renderer "$BUILD_VERSION" --expect-source bundled
+          --package-origin http://127.0.0.1:9 --app-arg=--disable-gpu --timeout-seconds 240
+      - name: Collect the downloads
+        working-directory: s/fluxer_desktop/dist-electron
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item Horizont-Setup.exe out/
+          New-Item -ItemType File win-unpacked/.portable | Out-Null
+          7z a -tzip -mx=5 out/Horizont-portable.zip ./win-unpacked/* ./win-unpacked/.portable
+          Get-FileHash out/* | Format-List
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Horizont-Windows
+          path: s/fluxer_desktop/dist-electron/out
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

@@ -3,7 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {BUILD_CHANNEL} from '@electron/common/BuildChannel';
-import {CANARY_MIGRATED_APP_ORIGIN, CHANNEL_APP_URLS, STABLE_MIGRATED_APP_ORIGIN} from '@electron/common/Constants';
+import {
+	CANARY_MIGRATED_APP_ORIGIN,
+	CHANNEL_APP_URLS,
+	HORIZONT_API_ENDPOINT,
+	STABLE_MIGRATED_APP_ORIGIN,
+} from '@electron/common/Constants';
 import {
 	GLOBAL_SHORTCUT_DESCRIPTION_MAX_LENGTH,
 	type GlobalShortcutAction,
@@ -568,7 +573,7 @@ export function getLaunchInstanceEndpointOverride(argv: ReadonlyArray<string> = 
 		}
 	}
 	if (raw === null) {
-		return null;
+		return BUILD_CHANNEL === 'stable' ? HORIZONT_API_ENDPOINT : null;
 	}
 	if (process.defaultApp !== true) {
 		throw new Error('--fluxer-instance is only accepted in a development build');

@@ -330,8 +330,8 @@ async function recordHarvestFailure(
 }
 
 export async function initializeLegacyOriginHarvest(signal: AbortSignal): Promise<void> {
-	if (BUILD_CHANNEL === 'development') {
-		logger.info('Skipping the legacy origin harvest because the development channel never shipped a remote origin');
+	if (BUILD_CHANNEL !== 'canary') {
+		logger.info('Skipping the legacy origin harvest because this channel never shipped a remote origin');
 		return;
 	}
 	const storage = getDesktopAppStorage();

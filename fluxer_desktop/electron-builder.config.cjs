@@ -9,12 +9,12 @@ const {promisify} = require('node:util');
 const execFileAsync = promisify(execFile);
 const CHANNELS = {
 	stable: {
-		productName: 'Fluxer',
+		productName: 'Horizont',
 		linuxOptDirName: 'Fluxer',
-		artifactProductName: 'Fluxer',
-		appId: 'app.fluxer',
+		artifactProductName: 'Horizont',
+		appId: 'eu.horizontmc.chat',
 		iconDirectory: 'icons-stable',
-		packageName: 'fluxer_desktop',
+		packageName: 'horizont_desktop',
 		linuxPackageName: 'fluxer',
 		linuxDesktopId: 'app.fluxer.FluxerDesktop',
 		linuxComment: 'Instant messaging and VoIP',
@@ -156,6 +156,10 @@ const winGameCaptureTargetArchs =
 const winTargets = [
 	{
 		target: 'dir',
+		arch: targetArchs,
+	},
+	{
+		target: 'nsis',
 		arch: targetArchs,
 	},
 ];
@@ -1709,7 +1713,7 @@ module.exports = {
 		: {}),
 	appId,
 	productName: installedProductName,
-	copyright: 'Copyright © 2026 Fluxer Platform AB',
+	copyright: 'Copyright © 2026 Fluxer Platform AB. Modified by Horizont, AGPL-3.0-or-later',
 	artifactName: `${artifactProductName}-\${version}-\${os}-\${arch}.\${ext}`,
 	directories: {
 		buildResources: 'build_resources',
@@ -1884,6 +1888,16 @@ module.exports = {
 	win: {
 		icon: `build_resources/${iconDir}/icon.ico`,
 		target: winTargets,
+	},
+	nsis: {
+		oneClick: true,
+		perMachine: false,
+		createDesktopShortcut: true,
+		createStartMenuShortcut: true,
+		shortcutName: installedProductName,
+		uninstallDisplayName: installedProductName,
+		artifactName: `${artifactProductName}-Setup.\${ext}`,
+		differentialPackage: false,
 	},
 	linux: {
 		icon: `build_resources/${iconDir}`,

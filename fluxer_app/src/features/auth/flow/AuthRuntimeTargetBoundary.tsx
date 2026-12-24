@@ -226,7 +226,9 @@ function ResolvedDesktopAuthRuntimeTargetBoundary({
 	readonly snapshot: RuntimeConfigSnapshot | null;
 	readonly children: ReactNode;
 }) {
-	const [target] = useState(() => AuthRuntimeTarget.forInstanceSelection(snapshot));
+	const [target] = useState(() =>
+		snapshot === null ? AuthRuntimeTarget.forInstanceSelection(null) : AuthRuntimeTarget.forFixedInstance(snapshot),
+	);
 	return (
 		<AuthRuntimeTargetProvider
 			target={target}
@@ -257,13 +259,7 @@ function ResolvedBrowserAuthRuntimeTargetBoundary({
 	);
 }
 
-function DesktopAuthRuntimeResolutionError({
-	retry,
-	onChooseDifferentInstance,
-}: {
-	readonly retry: () => void;
-	readonly onChooseDifferentInstance: () => void;
-}) {
+function DesktopAuthRuntimeResolutionError({retry}: {readonly retry: () => void}) {
 	return (
 		<div
 			className={authPageStyles.errorContainer}
@@ -294,14 +290,6 @@ function DesktopAuthRuntimeResolutionError({
 				>
 					<Trans>Try again</Trans>
 				</Button>
-				<Button
-					variant="secondary"
-					onClick={onChooseDifferentInstance}
-					fitContainer
-					data-flx="auth.flow.auth-runtime-target-boundary.desktop-auth-runtime-resolution-error.button.choose-different-instance"
-				>
-					<Trans>Choose a different instance</Trans>
-				</Button>
 			</div>
 		</div>
 	);
@@ -309,18 +297,6 @@ function DesktopAuthRuntimeResolutionError({
 
 function DesktopAuthRuntimeTargetBoundary({children}: {readonly children: ReactNode}) {
 	const {state, retry} = useAuthRuntimeResolution(resolveDesktopAuthRuntime, readWarmDesktopAuthRuntime);
-	const [chooseDifferentInstance, setChooseDifferentInstance] = useState(false);
-	const handleChooseDifferentInstance = useCallback(() => setChooseDifferentInstance(true), []);
-	if (chooseDifferentInstance) {
-		return (
-			<ResolvedDesktopAuthRuntimeTargetBoundary
-				snapshot={null}
-				data-flx="auth.flow.auth-runtime-target-boundary.desktop-auth-runtime-target-boundary.resolved-desktop-auth-runtime-target-boundary"
-			>
-				{children}
-			</ResolvedDesktopAuthRuntimeTargetBoundary>
-		);
-	}
 	if (state.status === AuthRuntimeResolutionStatus.LOADING) {
 		return <AuthShellLoadingState data-flx="auth.flow.auth-runtime-target-boundary.desktop-loading" />;
 	}
@@ -328,7 +304,6 @@ function DesktopAuthRuntimeTargetBoundary({children}: {readonly children: ReactN
 		return (
 			<DesktopAuthRuntimeResolutionError
 				retry={retry}
-				onChooseDifferentInstance={handleChooseDifferentInstance}
 				data-flx="auth.flow.auth-runtime-target-boundary.desktop-auth-runtime-target-boundary.desktop-auth-runtime-resolution-error"
 			/>
 		);
