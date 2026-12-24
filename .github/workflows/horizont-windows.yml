@@ -57,7 +57,7 @@ jobs:
       ELECTRON_ARCH: x64
     defaults:
       run:
-        shell: bash
+        shell: pwsh
     steps:
       - run: git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -99,7 +99,7 @@ jobs:
         working-directory: s/fluxer_desktop
         run: >-
           node scripts/release-check.mjs --app dist-electron/win-unpacked --channel stable
-          --expect-renderer "$BUILD_VERSION" --expect-source bundled
+          --expect-renderer "$env:BUILD_VERSION" --expect-source bundled
           --package-origin http://127.0.0.1:9 --app-arg=--disable-gpu --timeout-seconds 240
       - name: Collect the downloads
         working-directory: s/fluxer_desktop/dist-electron
