@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.stickerGrid {
+	display: grid;
+	gap: var(--spacing-2);
+	padding: 0 0 0.5rem;
+}
+
+.stickerGridFixedTrack {
+	grid-auto-flow: column;
+	justify-content: start;
+}
+
+.stickerButton {
+	position: relative;
+	display: flex;
+	aspect-ratio: 1;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	cursor: pointer;
+	border: none;
+	background: transparent;
+	padding: 0;
+	border-radius: var(--radius-md);
+}
+
+.stickerButton:hover,
+.stickerButton[data-context-menu-open],
+.stickerButton.selected {
+	border-radius: var(--radius-xl);
+	background-color: var(--background-modifier-selected);
+}
+
+.stickerImage {
+	height: 100%;
+	width: 100%;
+	border-radius: var(--radius-sm);
+	object-fit: contain;
+}
+
+.guildIconSmall {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	--guild-icon-size: 1rem;
+}

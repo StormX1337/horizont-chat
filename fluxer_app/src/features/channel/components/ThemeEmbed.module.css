@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.iconCircle {
+	display: grid;
+	place-items: center;
+	height: 2.75rem;
+	width: 2.75rem;
+	border-radius: 624.9375rem;
+	background-color: var(--background-tertiary);
+}
+
+@container app-viewport (min-width: 40rem) {
+	.iconCircle {
+		height: 3rem;
+		width: 3rem;
+	}
+}
+
+.iconCircleActive {
+	background-color: var(--brand-primary);
+}
+
+.iconOnBrand {
+	color: var(--text-on-brand-primary);
+}

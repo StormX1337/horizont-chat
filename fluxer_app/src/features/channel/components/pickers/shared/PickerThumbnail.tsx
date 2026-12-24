@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {useMediaLoading} from '@app/features/messaging/hooks/useMediaLoading';
+import {observer} from 'mobx-react-lite';
+import type {CSSProperties, FC} from 'react';
+
+const PLACEHOLDER_OVERLAY_STYLE: CSSProperties = {position: 'absolute', inset: 0};
+
+interface PickerThumbnailProps {
+	src: string;
+	alt: string;
+	className?: string;
+	placeholder?: string | null;
+	onError?: () => void;
+}
+
+export const PickerThumbnail: FC<PickerThumbnailProps> = observer(
+	({src, alt, className, placeholder, onError: onFailed}) => {
+		const {
+			src: displaySrc,
+			loaded,
+			error,
+			thumbHashURL,
+			ref,
+			onLoad,
+			onError,
+		} = useMediaLoading(src, placeholder ?? undefined);
+		const showThumbHash = (!loaded || error) && Boolean(thumbHashURL);
+		return (
+			<>
+				{!error && (
+					<img
+						src={displaySrc || undefined}
+						ref={ref}
+						alt={alt}
+						className={className}
+						data-loading={loaded ? undefined : true}
+						onLoad={onLoad}
+						onError={(event) => {
+							onError(event);
+							onFailed?.();
+						}}
+						data-flx="channel.pickers.picker-thumbnail.img--2"
+					/>
+				)}
+				{showThumbHash && (
+					<img
+						src={thumbHashURL}
+						alt=""
+						aria-hidden
+						className={className}
+						style={PLACEHOLDER_OVERLAY_STYLE}
+						data-flx="channel.pickers.picker-thumbnail.img"
+					/>
+				)}
+			</>
+		);
+	},
+);

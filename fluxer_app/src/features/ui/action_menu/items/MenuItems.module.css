@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.roleIcon {
+	height: 0.75rem;
+	width: 0.75rem;
+	flex-shrink: 0;
+	border-radius: 50%;
+}
+
+.roleIconOutlined {
+	box-shadow: inset 0 0 0 0.0625rem color-mix(in srgb, var(--text-primary) 32%, transparent);
+}
+
+.leadingSlot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1rem;
+	flex-shrink: 0;
+}
+
+.pickerWidth {
+	display: block;
+	width: min(18rem, calc(100vw - 1.5rem));
+	height: 0;
+	pointer-events: none;
+}
+
+.roleContainer {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.roleName {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 1.2;
+	max-height: 1.2em;
+}
+
+.roleHint {
+	display: block;
+	padding-inline-start: 1.5rem;
+}
+
+.roleDisabled {
+	opacity: 0.5;
+}
+
+.readonlyRoleItem {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+}
+
+.readonlyRoleSpacer {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.flexColumn {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+}
+
+.icon {
+	height: 1rem;
+	width: 1rem;
+}
+
+.iconSmall {
+	height: 0.875rem;
+	width: 0.875rem;
+}
