@@ -26,6 +26,7 @@ it serves, and the renderer that reports back from the window, are both the expe
   --channel <name>           The channel the shell was built for
   --expect-renderer <ver>    The renderer build version the user must end up on
   --expect-source <name>     bundled or module, when the source also has to match
+  --no-modules               The shell was built without FLUXER_MODULES, so it logs no served renderer
   --seed-profile <dir>       A portable profile to start from, for example the previous release's
   --package-origin <url>     The package feed to use instead of the one the shell was built for
   --update                   Ask the running shell to update through its own command line path
@@ -66,6 +67,7 @@ function readOptions() {
 			channel: {type: 'string'},
 			'expect-renderer': {type: 'string'},
 			'expect-source': {type: 'string'},
+			'no-modules': {type: 'boolean'},
 			'expect-initial': {type: 'string'},
 			'before-update': {type: 'string'},
 			'seed-profile': {type: 'string'},
@@ -101,6 +103,7 @@ function readOptions() {
 		channel: values.channel,
 		expectRenderer: values['expect-renderer'],
 		expectSource: values['expect-source'] ?? null,
+		noModules: values['no-modules'] === true,
 		expectInitial: values['expect-initial'] ?? null,
 		beforeUpdate: values['before-update'] ?? null,
 		seedProfile: values['seed-profile'] == null ? null : path.resolve(values['seed-profile']),
@@ -278,7 +281,7 @@ function startupFailure(logPath) {
 	}
 }
 
-async function waitForRenderer({logPath, debugPort, version, timeoutMs, label, child = null}) {
+async function waitForRenderer({logPath, debugPort, version, timeoutMs, label, child = null, noModules = false}) {
 	const deadline = Date.now() + timeoutMs;
 	let observed = {log: observeLog(logPath), page: null};
 	while (Date.now() < deadline) {
@@ -294,7 +297,7 @@ async function waitForRenderer({logPath, debugPort, version, timeoutMs, label, c
 		if (
 			observed.page === version &&
 			observed.log.reportedVersion === version &&
-			observed.log.served?.version === version
+			(noModules || observed.log.served?.version === version)
 		) {
 			return observed;
 		}
@@ -392,6 +395,7 @@ async function run() {
 			timeoutMs: options.timeoutMs,
 			label: 'launch',
 			child: options.update ? null : child,
+			noModules: options.noModules,
 		});
 		result.stages.push({stage: 'launch', ...first});
 		let final = first;
@@ -414,10 +418,10 @@ async function run() {
 			result.stages.push({stage: 'update', ...final});
 		}
 		const served = final.log.served;
-		if (options.expectSource != null && served.source !== options.expectSource) {
-			fail(`the shell serves the ${served.source} renderer, expected the ${options.expectSource} one`);
+		if (options.expectSource != null && served?.source !== options.expectSource) {
+			fail(`the shell serves the ${served?.source ?? 'unknown'} renderer, expected the ${options.expectSource} one`);
 		}
-		if (served.bundled !== 'none' && compareVersions(served.version, served.bundled) < 0) {
+		if (served != null && served.bundled !== 'none' && compareVersions(served.version, served.bundled) < 0) {
 			fail(`the shell serves renderer ${served.version}, older than the ${served.bundled} it bundles`);
 		}
 		result.shellPid = child.pid;
