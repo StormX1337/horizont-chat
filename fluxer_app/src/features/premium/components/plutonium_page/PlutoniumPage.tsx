@@ -577,7 +577,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 				</section>
 				<div className={styles.sections} data-flx="premium.plutonium-page.sections">
 					{!isSelfHosted && <PlutoniumPageAbout data-flx="premium.plutonium-page.about-section" />}
-					{(hasUltra || (ultraMonthlyPrice !== null && ultraYearlyPrice !== null)) && (
+					{RuntimeConfig.limits.traitDefinitions.includes('ultra') && (
 						<PlutoniumPagePlans current={currentPlan} data-flx="premium.plutonium-page.compare-section" />
 					)}
 					<PlutoniumPagePerks
