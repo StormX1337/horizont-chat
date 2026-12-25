@@ -6344,6 +6344,11 @@ msgstr "Respon la trucada entrant"
 msgid "Answers"
 msgstr "Respostes"
 
+#. Row of the table that compares the plans, for the highest number of answers a poll can have.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Answers in a poll"
+msgstr ""
+
 #: src/features/user/components/modals/tabs/keybinds_tab/shared.ts
 msgid "Any key"
 msgstr "Qualsevol tecla"
@@ -9868,7 +9873,6 @@ msgid "Choose a destination"
 msgstr "Tria una destinació"
 
 #. Button on a short link error screen that returns to the instance chooser.
-#: src/features/auth/flow/AuthRuntimeTargetBoundary.tsx
 #: src/features/auth/flow/AuthRuntimeTargetResetAction.tsx
 msgid "Choose a different instance"
 msgstr "Tria una altra instància"
@@ -11234,6 +11238,11 @@ msgstr "Botons compactes només amb una icona, ideals per a barres d'eines i d'a
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Compact mode"
 msgstr "Mode compacte"
+
+#. Heading of the table on the premium page that puts the free, premium and Ultra plans side by side.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Compare plans"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
@@ -22170,6 +22179,11 @@ msgstr "Inclou els codis de recuperació de l'autenticació en dos passos al PDF
 msgid "Include the community ID."
 msgstr "Inclou l'identificador de la comunitat."
 
+#. Screen reader text for a check mark in the table that compares the plans.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Included"
+msgstr ""
+
 #. Short note under the Send crash report button that says what a crash report contains.
 #: src/features/platform/crash_reports/CrashScreen.tsx
 msgid "Includes the error, app version and browser, never your messages."
@@ -28286,6 +28300,11 @@ msgstr "No t'agrada? Desactiva-ho quan vulguis."
 msgid "Not found"
 msgstr "No s'ha trobat"
 
+#. Screen reader text for a dash in the table that compares the plans.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Not included"
+msgstr ""
+
 #. Status in the Operators' wall settings when the account chose not to be listed or has not chosen a name.
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassWallSettings.tsx
 msgid "Not listed."
@@ -28300,6 +28319,7 @@ msgstr "No carregat"
 
 #. Button in the bar above the message box that hides the send gift question. The gift stays ready to send.
 #. Button that cancels a subscription billing change.
+#. Button that cancels a subscription billing change.
 #. Button that closes the restart dialog without changing the tabs setting.
 #. Button that dismisses the optional passkey offer.
 #. Desktop tabs. Button that closes the restart dialog without turning tabs off.
@@ -28313,6 +28333,7 @@ msgstr "No carregat"
 #. Short label in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 #: src/features/app/components/layout/app_layout/nagbars/VoiceSessionRestoreNagbar.tsx
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/auth/components/modals/AuthenticatorOfferModal.tsx
@@ -28421,7 +28442,7 @@ msgid "Nothing"
 msgstr "Res"
 
 #. Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}."
 msgstr ""
 
@@ -40375,7 +40396,7 @@ msgid "Switch to {listPriceNewLabel}"
 msgstr "Canvia a {listPriceNewLabel}"
 
 #. Billing button that moves an active subscription down a tier. {planName} is the plan name.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "Switch to {planName}"
 msgstr ""
 
@@ -40385,7 +40406,7 @@ msgid "Switch to {planName} scheduled for <0>{pendingChangeDate}</0>."
 msgstr ""
 
 #. Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "Switch to {planName}?"
 msgstr ""
 
@@ -41669,7 +41690,7 @@ msgid "The update is still downloading. Try again in a few minutes."
 msgstr "L'actualització encara s'està baixant. Torna-ho a provar d'aquí a uns minuts."
 
 #. Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal."
 msgstr ""
 
@@ -45575,12 +45596,12 @@ msgid "Upgrade"
 msgstr "Millora"
 
 #. Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "Upgrade to {planName}"
 msgstr ""
 
 #. Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.
-#: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
+#: src/features/app/components/dialogs/components/plutonium/TierChangeModal.tsx
 msgid "Upgrade to {planName}?"
 msgstr ""
 
@@ -50489,6 +50510,11 @@ msgstr "El teu espai personal per accedir ràpidament als canals, MD i MD de gru
 #: src/features/expressions/components/FavoritesWelcomeSection.tsx
 msgid "Your personal space for quick access to the channels you love. Select Add to Favorite channels on any channel to add it here."
 msgstr "El teu espai personal per accedir ràpidament als canals que més t'agraden. Selecciona Afegeix als canals preferits a qualsevol canal per afegir-lo aquí."
+
+#. Mark on the column of the plan the user has now, in the table that compares the plans. Keep it short.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Your plan"
+msgstr ""
 
 #: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelInfoHeader.tsx
 msgid "Your private space"

@@ -5,6 +5,11 @@ import '@app/app/fonts/radio_canada_big/radio-canada-big.css';
 import {Routes} from '@app/app/Routes';
 import {useCheckoutActions} from '@app/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions';
 import {usePremiumData} from '@app/features/app/components/dialogs/components/plutonium/hooks/usePremiumData';
+import {useSubscriptionActions} from '@app/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions';
+import {
+	openTierChangeModal,
+	UPGRADE_TIER_DESCRIPTOR,
+} from '@app/features/app/components/dialogs/components/plutonium/TierChangeModal';
 import GeoIP from '@app/features/app/state/GeoIP';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {LimitContext} from '@app/features/app/utils/LimitContext';
@@ -54,9 +59,11 @@ import {
 	YEARLY_PRICE_DESCRIPTOR,
 } from '@app/features/premium/components/plutonium_page/PlutoniumPageMessages';
 import {PlutoniumPagePerks} from '@app/features/premium/components/plutonium_page/PlutoniumPagePerks';
+import {type PlanTier, PlutoniumPagePlans} from '@app/features/premium/components/plutonium_page/PlutoniumPagePlans';
 import {
 	resolvePurchaseBlockedNote,
 	resolvePurchaseSurface,
+	resolveUltraUpgradeCycle,
 } from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
 import {
 	PlutoniumPageAbout,
@@ -120,7 +127,9 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 	const heroRef = useRef<HTMLElement | null>(null);
 	const [pendingPlan, setPendingPlan] = useState<PurchasePlan | null>(null);
 	const subscriptionStatus = getSubscriptionStatus(currentUser, premiumState);
-	const {priceIds, monthlyPrice, yearlyPrice, ultraMonthlyPrice, ultraYearlyPrice} = usePremiumData({premiumState});
+	const {priceIds, monthlyPrice, yearlyPrice, ultraMonthlyPrice, ultraYearlyPrice, currentSubscriptionPrice} =
+		usePremiumData({premiumState});
+	const {loadingChangeTier, handleChangeSubscriptionTier} = useSubscriptionActions(countryCode);
 	const {loadingCheckout, handleSelectPlan} = useCheckoutActions(priceIds, countryCode, isMobile, {
 		hasGiftTime: subscriptionStatus.isGiftSubscription,
 	});
@@ -145,6 +154,14 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 		canStartSubscription: subscriptionStatus.canStartSubscription,
 		hasBillingRelationship,
 	});
+	const hasUltra = currentSubscriptionPrice?.tier === 'ultra' || currentUser?.traits.includes('ultra') === true;
+	const upgradeCycle = resolveUltraUpgradeCycle({
+		canChangePlan: subscriptionStatus.shouldUseChangePlanQuickAction && !hasUltra,
+		billingCycle: subscriptionStatus.billingCycle,
+		billing: premiumState?.billing ?? null,
+		priceCurrency: priceIds?.currency ?? null,
+	});
+	const upgradePrice = upgradeCycle === 'yearly' ? ultraYearlyPrice : ultraMonthlyPrice;
 	const savingsPercent = computeSavingsPercent(priceIds?.monthly_amount_minor, priceIds?.yearly_amount_minor, 12);
 	const purchaseBlockedNote = resolvePurchaseBlockedNote(i18n, accountGate.blockedReason, paymentDisputeOpen);
 	const startCheckout = useCallback(
@@ -207,6 +224,27 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 			{i18n._(GIFT_PLUTONIUM_DESCRIPTOR, {premiumProductName: getPremiumProductName()})}
 		</PlutoniumPageButton>
 	) : null;
+	const upgradeButton =
+		upgradeCycle !== null && upgradePrice !== null ? (
+			<PlutoniumPageButton
+				variant="primary"
+				onClick={() =>
+					openTierChangeModal(i18n, {
+						tier: 'ultra',
+						price: upgradePrice,
+						onConfirm: () => handleChangeSubscriptionTier('ultra', upgradeCycle),
+					})
+				}
+				disabled={purchaseDisabled}
+				loading={loadingChangeTier}
+				data-flx="premium.plutonium-page.hero.upgrade"
+			>
+				{i18n._(UPGRADE_TIER_DESCRIPTOR, {planName: getUltraProductName()})}
+			</PlutoniumPageButton>
+		) : null;
+	let currentPlan: PlanTier = 'free';
+	if (hasUltra) currentPlan = 'ultra';
+	else if (subscriptionStatus.isPremium) currentPlan = 'premium';
 	const memberLead = (() => {
 		if (subscriptionStatus.isVisionary && !isSelfHosted) return i18n._(VISIONARY_THANKS_DESCRIPTOR);
 		if (subscriptionStatus.gracePeriodInfo.showExpiredState) {
@@ -223,7 +261,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 			});
 		}
 		return i18n._(isSelfHosted ? MEMBER_DESCRIPTOR : MEMBER_THANKS_DESCRIPTOR, {
-			premiumProductName: getPremiumProductName(),
+			premiumProductName: hasUltra ? getUltraProductName() : getPremiumProductName(),
 		});
 	})();
 	let closingBody: string | null = null;
@@ -350,8 +388,9 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 					<div className={styles.panelActions} data-flx="premium.plutonium-page.hero.actions">
 						{member ? (
 							<>
+								{upgradeButton}
 								<PlutoniumPageButton
-									variant="primary"
+									variant={upgradeButton ? 'secondary' : 'primary'}
 									onClick={PlutoniumPageCommands.openSubscriptionSettings}
 									directional
 									data-flx="premium.plutonium-page.hero.manage"
@@ -538,6 +577,9 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 				</section>
 				<div className={styles.sections} data-flx="premium.plutonium-page.sections">
 					{!isSelfHosted && <PlutoniumPageAbout data-flx="premium.plutonium-page.about-section" />}
+					{(hasUltra || (ultraMonthlyPrice !== null && ultraYearlyPrice !== null)) && (
+						<PlutoniumPagePlans current={currentPlan} data-flx="premium.plutonium-page.compare-section" />
+					)}
 					<PlutoniumPagePerks
 						footnoteId={FOOTNOTE_ID}
 						onFootnoteClick={handleFootnoteClick}

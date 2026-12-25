@@ -34,6 +34,26 @@ export const ULTRA_PLAN_NOTE_DESCRIPTOR = msg({
 	comment:
 		'Note under the price of the higher Ultra tier on the premium page. {premiumProductName} is the lower plan, {fileSize} a localized file size and {messageLength} a localized number.',
 });
+export const COMPARE_PLANS_DESCRIPTOR = msg({
+	message: 'Compare plans',
+	comment: 'Heading of the table on the premium page that puts the free, premium and Ultra plans side by side.',
+});
+export const YOUR_PLAN_DESCRIPTOR = msg({
+	message: 'Your plan',
+	comment: 'Mark on the column of the plan the user has now, in the table that compares the plans. Keep it short.',
+});
+export const PLAN_INCLUDES_DESCRIPTOR = msg({
+	message: 'Included',
+	comment: 'Screen reader text for a check mark in the table that compares the plans.',
+});
+export const PLAN_LACKS_DESCRIPTOR = msg({
+	message: 'Not included',
+	comment: 'Screen reader text for a dash in the table that compares the plans.',
+});
+export const PERK_POLL_ANSWERS_DESCRIPTOR = msg({
+	message: 'Answers in a poll',
+	comment: 'Row of the table that compares the plans, for the highest number of answers a poll can have.',
+});
 export const STREAM_BADGE_DESCRIPTOR = msg({
 	message: '{resolution} {fps} FPS',
 	comment:

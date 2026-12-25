@@ -14,6 +14,7 @@ import {
 	shouldShowPremiumFeatures,
 } from '@app/features/premium/utils/PremiumUtils';
 import {type PurchaseBlockedReason, PurchaseBlockedReasons} from '@fluxer/constants/src/AccountTierConstants';
+import type {PremiumStateResponse} from '@fluxer/schema/src/domains/premium/PremiumSchemas';
 import type {I18n, MessageDescriptor} from '@lingui/core';
 
 const PURCHASE_BLOCKED_NOTES: Readonly<Record<PurchaseBlockedReason, MessageDescriptor>> = {
@@ -70,4 +71,26 @@ export function resolvePurchaseSurface(input: PurchaseSurfaceInput): PurchaseSur
 		billingUnavailable,
 		heroMode,
 	};
+}
+
+export interface UltraUpgradeInput {
+	canChangePlan: boolean;
+	billingCycle: string | null;
+	billing: Pick<
+		PremiumStateResponse['billing'],
+		'current_subscription_price' | 'pending_subscription_change' | 'list_price_switch'
+	> | null;
+	priceCurrency: string | null;
+}
+
+export function resolveUltraUpgradeCycle({
+	canChangePlan,
+	billingCycle,
+	billing,
+	priceCurrency,
+}: UltraUpgradeInput): 'monthly' | 'yearly' | null {
+	if (!canChangePlan || billing?.current_subscription_price == null) return null;
+	if (billing.pending_subscription_change != null || billing.list_price_switch?.pending === true) return null;
+	if (billing.current_subscription_price.currency !== priceCurrency) return null;
+	return billingCycle === 'monthly' || billingCycle === 'yearly' ? billingCycle : null;
 }

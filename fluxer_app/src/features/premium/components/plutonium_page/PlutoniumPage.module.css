@@ -730,6 +730,100 @@
 	text-wrap: pretty;
 }
 
+.compare {
+	max-width: var(--pl-panel);
+	margin-inline: auto;
+	border: 1px solid var(--pl-edge);
+	border-radius: var(--pl-radius-l);
+	background-color: var(--pl-surface);
+	overflow: hidden;
+}
+
+.compareTable {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	table-layout: fixed;
+	color: var(--pl-ink);
+	font-size: 0.875rem;
+	line-height: 1.35;
+}
+
+.compareTable th,
+.compareTable td {
+	padding: 0.75rem 0.375rem;
+	text-align: center;
+	vertical-align: middle;
+	overflow-wrap: break-word;
+}
+
+.compareTable tbody tr {
+	border-block-start: 1px solid var(--pl-edge);
+}
+
+.compareTable thead th {
+	font-size: 0.9375rem;
+	font-weight: 700;
+	vertical-align: top;
+}
+
+.compareTable th[scope='row'],
+.compareTable thead td {
+	width: 34%;
+	padding-inline: 1rem 0.375rem;
+	color: var(--pl-ink-2);
+	font-weight: 500;
+	text-align: start;
+}
+
+.compareTable .compareCurrent {
+	background-color: color-mix(in oklab, var(--pl-btn-face), transparent 84%);
+}
+
+.compareTable .compareBetter {
+	font-weight: 700;
+}
+
+.compareMark {
+	display: block;
+	color: var(--pl-ink-2);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.compareIcon {
+	display: block;
+	width: 1.125rem;
+	height: 1.125rem;
+	margin-inline: auto;
+}
+
+.compareIconOff {
+	color: var(--pl-ink-3);
+}
+
+@container plutonium-page (max-width: 30rem) {
+	.compareTable,
+	.compareTable thead th {
+		font-size: 0.8125rem;
+	}
+
+	.compareTable th,
+	.compareTable td {
+		padding-inline: 0.25rem;
+	}
+
+	.compareTable th[scope='row'],
+	.compareTable thead td {
+		padding-inline-start: 0.75rem;
+		hyphens: auto;
+	}
+
+	.compareMark {
+		font-size: 0.6875rem;
+	}
+}
+
 .card,
 .feature,
 .number,

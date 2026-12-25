@@ -7,6 +7,11 @@ import {SubscriptionActions} from '@app/features/app/components/dialogs/componen
 import {SubscriptionBillingChangeDescription} from '@app/features/app/components/dialogs/components/plutonium/SubscriptionBillingChangeDescription';
 import styles from '@app/features/app/components/dialogs/components/plutonium/SubscriptionCard.module.css';
 import {SubscriptionDescription} from '@app/features/app/components/dialogs/components/plutonium/SubscriptionDescription';
+import {
+	DOWNGRADE_TIER_DESCRIPTOR,
+	openTierChangeModal,
+	UPGRADE_TIER_DESCRIPTOR,
+} from '@app/features/app/components/dialogs/components/plutonium/TierChangeModal';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import PremiumState from '@app/features/premium/state/PremiumState';
 import {
@@ -68,34 +73,6 @@ const SWITCH_TO_THE_NEW_PRICE_TITLE_DESCRIPTOR = msg({
 const SWITCH_PRICE_DESCRIPTOR = msg({
 	message: 'Switch price',
 	comment: 'Button confirming a move of an active subscription down to the current price.',
-});
-const UPGRADE_TIER_TITLE_DESCRIPTOR = msg({
-	message: 'Upgrade to {planName}?',
-	comment:
-		'Billing confirmation title for moving an active subscription up to the Ultra tier. {planName} is the plan name.',
-});
-const DOWNGRADE_TIER_TITLE_DESCRIPTOR = msg({
-	message: 'Switch to {planName}?',
-	comment: 'Billing confirmation title for moving an active subscription down a tier. {planName} is the plan name.',
-});
-const UPGRADE_TIER_BODY_DESCRIPTOR = msg({
-	message:
-		'The upgrade starts now. You are charged today for the difference for the rest of your billing period, then {price} at each renewal.',
-	comment:
-		'Billing confirmation body for moving up to the Ultra tier. {price} is a localized currency amount for one billing period.',
-});
-const DOWNGRADE_TIER_BODY_DESCRIPTOR = msg({
-	message: 'Nothing is charged today. You keep your current plan until the next renewal, which will cost {price}.',
-	comment:
-		'Billing confirmation body for moving down from the Ultra tier. {price} is a localized currency amount for one billing period.',
-});
-const UPGRADE_TIER_DESCRIPTOR = msg({
-	message: 'Upgrade to {planName}',
-	comment: 'Billing button that moves an active subscription up to the Ultra tier. {planName} is the plan name.',
-});
-const DOWNGRADE_TIER_DESCRIPTOR = msg({
-	message: 'Switch to {planName}',
-	comment: 'Billing button that moves an active subscription down a tier. {planName} is the plan name.',
 });
 const VISIONARY_DESCRIPTOR = msg({
 	message: 'Visionary',
@@ -414,29 +391,13 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = observer(
 			currentSubscriptionCurrency === priceCurrency;
 		const handleConfirmTierChange = useCallback(() => {
 			if (billingCycle !== 'monthly' && billingCycle !== 'yearly') return;
-			const upgrading = otherTier === 'ultra';
-			ModalCommands.push(
-				modal(() => (
-					<ConfirmModal
-						title={i18n._(upgrading ? UPGRADE_TIER_TITLE_DESCRIPTOR : DOWNGRADE_TIER_TITLE_DESCRIPTOR, {
-							planName: otherTierName,
-						})}
-						description={i18n._(upgrading ? UPGRADE_TIER_BODY_DESCRIPTOR : DOWNGRADE_TIER_BODY_DESCRIPTOR, {
-							price: otherTierPrice,
-						})}
-						primaryText={i18n._(upgrading ? UPGRADE_TIER_DESCRIPTOR : DOWNGRADE_TIER_DESCRIPTOR, {
-							planName: otherTierName,
-						})}
-						primaryVariant="primary"
-						secondaryText={i18n._(NOT_NOW_DESCRIPTOR)}
-						onPrimary={async () => {
-							await handleChangeSubscriptionTier(otherTier, billingCycle);
-						}}
-						data-flx="app.plutonium.subscription-card.handle-confirm-tier-change.confirm-modal"
-					/>
-				)),
-			);
-		}, [billingCycle, handleChangeSubscriptionTier, i18n, otherTier, otherTierName, otherTierPrice]);
+			if (otherTierPrice === null) return;
+			openTierChangeModal(i18n, {
+				tier: otherTier,
+				price: otherTierPrice,
+				onConfirm: () => handleChangeSubscriptionTier(otherTier, billingCycle),
+			});
+		}, [billingCycle, handleChangeSubscriptionTier, i18n, otherTier, otherTierPrice]);
 
 		return (
 			<SettingsSection
