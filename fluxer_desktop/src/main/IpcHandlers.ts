@@ -75,6 +75,7 @@ import {
 	isPrivilegedRendererDocumentSender,
 	requirePrivilegedRendererDocumentSender,
 } from '@electron/main/PrivilegedRendererDocuments';
+import {getRunningGame} from '@electron/main/RunningGameDetection';
 import {saveDialogFilters, withDefaultExtension} from '@electron/main/SaveDialogFileType';
 import {getDesktopSelectedInstanceClient} from '@electron/main/SelectedInstanceFetch';
 import {getStreamerModeCaptureAppStatus} from '@electron/main/StreamerModeProcessDetection';
@@ -304,6 +305,7 @@ export function registerIpcHandlers(): void {
 	ipcMain.handle('get-gpu-info', () => getGpuInfo());
 	ipcMain.handle('get-app-metrics', () => getAppMetricsSnapshot());
 	ipcMain.handle('streamer-mode:get-capture-app-status', () => getStreamerModeCaptureAppStatus());
+	ipcMain.handle('game-activity:get-running-game', () => getRunningGame());
 	ipcMain.handle('system-idle-time-ms', (): number => {
 		return Math.max(0, powerMonitor.getSystemIdleTime() * 1000);
 	});

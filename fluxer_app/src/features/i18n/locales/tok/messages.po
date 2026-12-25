@@ -28749,6 +28749,11 @@ msgctxt "code-editor"
 msgid "on line"
 msgstr ""
 
+#. Second line under a Minecraft client such as Lunar Client on a profile. {version} is a number like 1.21.11.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "On Minecraft {version}"
+msgstr ""
+
 #. Heading in the "Reference" tab of the quick CSS editor, above the [data-flx] values of what the app shows right now.
 #: src/features/theme_settings/components/QuickCssReference.tsx
 msgid "On screen now"
@@ -30680,6 +30685,11 @@ msgstr ""
 msgid "People using the Fluxer mobile apps won't get notifications from your instance. You can turn this on later in the admin panel."
 msgstr ""
 
+#. Privacy > Activity sharing: helper text under the switch that shows the running game on the profile.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
+msgid "People who can see your full profile see the game there while it runs. Only known games are shown, never your other programs."
+msgstr ""
+
 #. Description under the "Anyone in my communities" privacy setup option.
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "People who share a community with you can message you directly."
@@ -31242,6 +31252,11 @@ msgstr ""
 #. Tooltip / aria label on the playback rate button in the media player. {formattedRate} is the current rate, e.g. 1.5x.
 #: src/features/voice/components/media_player/components/MediaPlaybackRate.tsx
 msgid "Playback speed: {formattedRate}"
+msgstr ""
+
+#. Heading above the game a person is playing right now, on their profile. Followed by the name of the game.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "Playing"
 msgstr ""
 
 #. Description shown when an animation setting overrides reduced motion.
@@ -38034,6 +38049,11 @@ msgstr ""
 #. Desktop setting description under the colored tray icon toggle on Windows and Linux.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Show the full-color {productName} icon instead of a monochrome one that matches your taskbar."
+msgstr ""
+
+#. Privacy > Activity sharing: label for the switch that shows the running game on the profile. Windows app only.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
+msgid "Show the game you are playing"
 msgstr ""
 
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
@@ -46673,6 +46693,11 @@ msgstr ""
 #. Field label in the theme details modal in Settings > Themes.
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 msgid "Version"
+msgstr ""
+
+#. Second line under Minecraft on a profile. {version} is a number like 1.21.11.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "Version {version}"
 msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.

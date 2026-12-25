@@ -10,10 +10,12 @@ import {
 	SECONDS_DURATION_PLURAL_DESCRIPTOR,
 	TRY_AGAIN_IN_A_MOMENT_DESCRIPTOR,
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
+import GameActivitySharing from '@app/features/presence/state/GameActivitySharing';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {Switch} from '@app/features/ui/components/form/FormSwitch';
+import {isDesktop, isNativeWindows} from '@app/features/ui/utils/NativeUtils';
 import * as UserSettingsCommands from '@app/features/user/commands/UserSettingsCommands';
 import styles from '@app/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.module.css';
 import UserSettings from '@app/features/user/state/UserSettings';
@@ -74,6 +76,17 @@ const SHARE_DESCRIPTION_DESCRIPTOR = msg({
 	message:
 		"Friends see which voice channel you're in on their Active now list. You can change this once every 24 hours.",
 	comment: 'Privacy > Active now: helper text under the switch controlling whether friends see voice activity.',
+});
+
+const GAME_TITLE_DESCRIPTOR = msg({
+	message: 'Show the game you are playing',
+	comment:
+		'Privacy > Activity sharing: label for the switch that shows the running game on the profile. Windows app only.',
+});
+const GAME_DESCRIPTION_DESCRIPTOR = msg({
+	message:
+		'People who can see your full profile see the game there while it runs. Only known games are shown, never your other programs.',
+	comment: 'Privacy > Activity sharing: helper text under the switch that shows the running game on the profile.',
 });
 
 function formatRemaining(i18n: I18n, ms: number): string {
@@ -160,6 +173,15 @@ export const ActiveNowTabContent: React.FC = observer(() => {
 				<p className={styles.cooldownHint} data-flx="user.privacy-safety-tab.active-now-tab.cooldown-hint">
 					{i18n._(COOLDOWN_HELPER_DESCRIPTOR, {time: formatRemaining(i18n, remainingMs)})}
 				</p>
+			)}
+			{isDesktop() && isNativeWindows() && (
+				<Switch
+					label={i18n._(GAME_TITLE_DESCRIPTOR)}
+					description={i18n._(GAME_DESCRIPTION_DESCRIPTOR)}
+					value={GameActivitySharing.enabled}
+					onChange={GameActivitySharing.setEnabled}
+					data-flx="user.privacy-safety-tab.active-now-tab.switch.share-game-activity"
+				/>
 			)}
 		</SettingsTabSection>
 	);

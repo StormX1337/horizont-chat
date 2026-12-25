@@ -31,6 +31,7 @@ import type {
 	NativeAudioStartOptions,
 	NativeAudioStartResult,
 	NativeScreenCaptureLifecycleMessage,
+	RunningGameStatus,
 	SetDesktopTroubleshootingDisableHardwareAccelerationOptions,
 	SetDesktopTroubleshootingDisableModuleUpdatesOptions,
 	SpellcheckBundledDictionary,
@@ -362,6 +363,7 @@ export interface ElectronAPI {
 	showNotification: (options: NotificationOptions) => Promise<NotificationResult>;
 	shouldPlayNotificationSound: () => Promise<boolean>;
 	getStreamerModeCaptureAppStatus: () => Promise<StreamerModeCaptureAppStatus>;
+	getRunningGame: () => Promise<RunningGameStatus | null>;
 	closeNotification: (id: string) => void;
 	closeNotifications: (ids: Array<string>) => void;
 	onNotificationClick: (callback: (id: string, url: string | null, accountKey: string | null) => void) => () => void;

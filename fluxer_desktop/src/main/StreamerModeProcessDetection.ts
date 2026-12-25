@@ -62,7 +62,7 @@ function pushProcess(
 	matches.push(process);
 }
 
-function parseWindowsCsvLine(line: string): Array<string> {
+export function parseWindowsCsvLine(line: string): Array<string> {
 	const cells: Array<string> = [];
 	let current = '';
 	let inQuotes = false;

@@ -6,6 +6,7 @@ import {DateOfBirthGate} from '@app/features/auth/components/date_of_birth/DateO
 import Authentication from '@app/features/auth/state/Authentication';
 import GatewaySessions from '@app/features/gateway/transport/GatewaySessionPool';
 import {LinuxAppMenuEntryPromptGate} from '@app/features/platform/components/LinuxAppMenuEntryPromptGate';
+import {GameActivityManager} from '@app/features/presence/components/GameActivityManager';
 import {RecoveryKitReminderGate} from '@app/features/user/components/RecoveryKitReminderGate';
 import Users from '@app/features/user/state/Users';
 import {LazyVoiceReconnectionManager} from '@app/features/voice/components/LazyVoiceComponents';
@@ -35,6 +36,7 @@ export const AppLayout = observer(({children}: {children: React.ReactNode}) => {
 			{managersEnabled && <NewDeviceMonitoringManager data-flx="app.app-layout.new-device-monitoring-manager" />}
 			{managersEnabled && <StageSessionManager data-flx="app.app-layout.stage-session-manager" />}
 			{managersEnabled && <RecoveryKitReminderGate data-flx="app.app-layout.recovery-kit-reminder-gate" />}
+			{managersEnabled && <GameActivityManager data-flx="app.app-layout.game-activity-manager" />}
 			{managersEnabled && <LinuxAppMenuEntryPromptGate data-flx="app.app-layout.linux-app-menu-entry-prompt-gate" />}
 			<div
 				className={clsx(styles.appLayout, appState.isStandalone && styles.appLayoutStandalone)}

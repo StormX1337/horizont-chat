@@ -7,6 +7,7 @@ import {UserAgeRangeController} from '@app/api/user/controllers/UserAgeRangeCont
 import {UserAuthController} from '@app/api/user/controllers/UserAuthController';
 import {UserChannelController} from '@app/api/user/controllers/UserChannelController';
 import {UserContentController} from '@app/api/user/controllers/UserContentController';
+import {UserGameActivityController} from '@app/api/user/controllers/UserGameActivityController';
 import {UserRelationshipController} from '@app/api/user/controllers/UserRelationshipController';
 import {EntranceSoundController} from '@app/api/user/entrance_sound/EntranceSoundController';
 import {EntranceSoundPlayController} from '@app/api/user/entrance_sound/EntranceSoundPlayController';
@@ -16,6 +17,7 @@ export function UserController(app: HonoApp) {
 	UserAccountTierController(app);
 	UserAgeRangeController(app);
 	UserAuthController(app);
+	UserGameActivityController(app);
 	UserRelationshipController(app);
 	UserChannelController(app);
 	UserContentController(app);

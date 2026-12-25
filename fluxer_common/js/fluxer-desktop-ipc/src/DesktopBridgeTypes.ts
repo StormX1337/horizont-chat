@@ -312,6 +312,12 @@ export interface StreamerModeCaptureAppStatus {
 	processes: Array<StreamerModeCaptureProcess>;
 }
 
+export interface RunningGameStatus {
+	game: string;
+	version: string | null;
+	startedAt: number;
+}
+
 export type TrayPresenceStatus = 'online' | 'idle' | 'dnd' | 'invisible';
 
 export interface TrayRuntimeStatePayload {

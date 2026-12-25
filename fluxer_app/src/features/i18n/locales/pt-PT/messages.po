@@ -28749,6 +28749,11 @@ msgctxt "code-editor"
 msgid "on line"
 msgstr "na linha"
 
+#. Second line under a Minecraft client such as Lunar Client on a profile. {version} is a number like 1.21.11.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "On Minecraft {version}"
+msgstr ""
+
 #. Heading in the "Reference" tab of the quick CSS editor, above the [data-flx] values of what the app shows right now.
 #: src/features/theme_settings/components/QuickCssReference.tsx
 msgid "On screen now"
@@ -30680,6 +30685,11 @@ msgstr "As pessoas registam-se com o endereço de e-mail. Para repor palavras-pa
 msgid "People using the Fluxer mobile apps won't get notifications from your instance. You can turn this on later in the admin panel."
 msgstr "Quem usa as aplicações móveis do Fluxer não vai receber notificações da tua instância. Podes ativar isto mais tarde no painel de administração."
 
+#. Privacy > Activity sharing: helper text under the switch that shows the running game on the profile.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
+msgid "People who can see your full profile see the game there while it runs. Only known games are shown, never your other programs."
+msgstr ""
+
 #. Description under the "Anyone in my communities" privacy setup option.
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "People who share a community with you can message you directly."
@@ -31243,6 +31253,11 @@ msgstr "Velocidade de reprodução"
 #: src/features/voice/components/media_player/components/MediaPlaybackRate.tsx
 msgid "Playback speed: {formattedRate}"
 msgstr "Velocidade de reprodução: {formattedRate}"
+
+#. Heading above the game a person is playing right now, on their profile. Followed by the name of the game.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "Playing"
+msgstr ""
 
 #. Description shown when an animation setting overrides reduced motion.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
@@ -38035,6 +38050,11 @@ msgstr "Mostrar separadores de todas as contas numa só barra"
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Show the full-color {productName} icon instead of a monochrome one that matches your taskbar."
 msgstr "Mostrar o ícone do {productName} a cores em vez de um monocromático que combina com a barra de tarefas."
+
+#. Privacy > Activity sharing: label for the switch that shows the running game on the profile. Windows app only.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
+msgid "Show the game you are playing"
+msgstr ""
 
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
 msgid "Show the ID of each voice connection next to people in calls and in voice channels. With it off, each device shows its type."
@@ -46674,6 +46694,11 @@ msgstr "A verificar a tua ligação de reposição…"
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 msgid "Version"
 msgstr "Versão"
+
+#. Second line under Minecraft on a profile. {version} is a number like 1.21.11.
+#: src/features/user/components/profile/GameActivityCard.tsx
+msgid "Version {version}"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts

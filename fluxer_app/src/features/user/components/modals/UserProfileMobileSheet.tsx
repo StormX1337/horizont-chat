@@ -55,6 +55,7 @@ import {
 	UserProfileRoles,
 	UserProfileTimezoneInfo,
 } from '@app/features/user/components/popouts/UserProfileShared';
+import {GameActivityCard} from '@app/features/user/components/profile/GameActivityCard';
 import {useAutoplayExpandedProfileAnimations} from '@app/features/user/hooks/useAutoplayExpandedProfileAnimations';
 import type {Profile} from '@app/features/user/models/Profile';
 import {User} from '@app/features/user/models/User';
@@ -761,6 +762,10 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 														)}
 												</div>
 											)}
+											<GameActivityCard
+												user={user}
+												data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.game-activity-card"
+											/>
 											{profile && (effectiveProfile?.bio || profile) && (
 												<div
 													className={styles.infoCard}

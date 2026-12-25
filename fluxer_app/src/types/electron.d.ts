@@ -36,6 +36,7 @@ import type {
 	NativeAudioStartOptions,
 	NativeAudioStartResult,
 	NativeScreenCaptureLifecycleMessage,
+	RunningGameStatus,
 	SetDesktopTroubleshootingDisableHardwareAccelerationOptions,
 	SetDesktopTroubleshootingDisableModuleUpdatesOptions,
 	SpellcheckBundledDictionary,
@@ -317,6 +318,7 @@ export interface ElectronAPI {
 		options: SetDesktopTroubleshootingDisableModuleUpdatesOptions,
 	): Promise<DesktopTroubleshootingSettings>;
 	getStreamerModeCaptureAppStatus?(): Promise<StreamerModeCaptureAppStatus>;
+	getRunningGame?(): Promise<RunningGameStatus | null>;
 	getInitialDeepLink(): Promise<string | null>;
 	onDeepLink(callback: (url: string) => void): () => void;
 	onTextareaContextMenu(callback: (params: TextareaContextMenuParams) => void): () => void;

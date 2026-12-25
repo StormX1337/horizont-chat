@@ -38,6 +38,7 @@ import {
 	UserProfileRoles,
 	UserProfileTimezoneInfo,
 } from '@app/features/user/components/popouts/UserProfileShared';
+import {GameActivityCard} from '@app/features/user/components/profile/GameActivityCard';
 import {openProfileContextMenu} from '@app/features/user/components/profile/ProfileContextMenu';
 import {ProfileCardActions} from '@app/features/user/components/profile/profile_card/ProfileCardActions';
 import {ProfileCardBanner} from '@app/features/user/components/profile/profile_card/ProfileCardBanner';
@@ -338,6 +339,7 @@ export const UserProfilePopout: React.FC<UserProfilePopoutProps> = observer(
 						/>
 					</div>
 				)}
+				{!isWebhook && <GameActivityCard user={user} data-flx="user.user-profile-popout.game-activity-card" />}
 				{!isWebhook && (
 					<VoiceActivitySection
 						userId={user.id}

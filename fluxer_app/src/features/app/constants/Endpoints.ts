@@ -271,6 +271,7 @@ export const Endpoints = {
 	USER_NOTE: (userId: string) => `/users/@me/notes/${userId}`,
 	USER_CHECK_TAG: '/users/check-tag',
 	USER_PROFILE: (query = ME) => `/users/${query}/profile`,
+	USER_GAME_ACTIVITY: (query = ME) => `/users/${query}/game-activity`,
 	USER_PROFILE_BADGES_PREVIEW: '/users/@me/profile-badges/preview',
 	USER_RELATIONSHIP: (userId: string) => `/users/@me/relationships/${userId}`,
 	USER_RELATIONSHIPS: '/users/@me/relationships',

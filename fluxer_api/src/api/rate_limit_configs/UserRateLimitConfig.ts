@@ -12,6 +12,14 @@ export const UserRateLimitConfigs = {
 		bucket: 'user:profile::target_id',
 		config: {limit: 100, windowMs: ms('10 seconds')},
 	} as RouteRateLimitConfig,
+	USER_GAME_ACTIVITY_GET: {
+		bucket: 'user:game_activity:read',
+		config: {limit: 60, windowMs: ms('10 seconds')},
+	} as RouteRateLimitConfig,
+	USER_GAME_ACTIVITY_UPDATE: {
+		bucket: 'user:game_activity:update',
+		config: {limit: 20, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
 	USER_ATTACHMENT_TOKEN: {
 		bucket: 'user:attachment_token',
 		config: {limit: 120, windowMs: ms('10 seconds')},

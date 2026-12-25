@@ -51,6 +51,7 @@ import type {
 	NativeScreenCaptureLifecycleSource,
 	NotificationOptions,
 	NotificationResult,
+	RunningGameStatus,
 	SetDesktopTroubleshootingDisableHardwareAccelerationOptions,
 	SetDesktopTroubleshootingDisableModuleUpdatesOptions,
 	SpellcheckBundledDictionary,
@@ -719,6 +720,7 @@ const api: ElectronAPI = {
 	shouldPlayNotificationSound: (): Promise<boolean> => ipcRenderer.invoke('notification-sound-allowed'),
 	getStreamerModeCaptureAppStatus: (): Promise<StreamerModeCaptureAppStatus> =>
 		ipcRenderer.invoke('streamer-mode:get-capture-app-status'),
+	getRunningGame: (): Promise<RunningGameStatus | null> => ipcRenderer.invoke('game-activity:get-running-game'),
 	closeNotification: (id: string): void => {
 		ipcRenderer.send('close-notification', id);
 	},
